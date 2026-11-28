@@ -4044,8 +4044,8 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
           }
 
           // Bina Baris Masa 1 (Hari Ada PKA)
-          let thBaris1 = `<th rowspan="2" class="border border-gray-300 p-2 bg-gray-200 text-gray-800 font-black uppercase tracking-widest w-24 align-middle">HARI</th>`;
-          thBaris1 += `<th class="border border-gray-300 px-2 py-1 bg-gray-100 text-gray-700 font-black text-[9px] md:text-[10px] whitespace-nowrap tracking-wider">MASA T${noThn}<div class="text-[7px] md:text-[8px] font-bold text-gray-500 normal-case leading-tight">• Ada subjek PKA</div></th>`;
+          let thBaris1 = `<th rowspan="2" class="border border-gray-300 p-2 bg-gray-200 text-gray-800 font-black uppercase tracking-widest w-20 align-middle">HARI</th>`;
+          thBaris1 += `<th class="th-label-masa-pka border border-gray-300 px-2 py-1 bg-gray-100 text-gray-700 font-black text-[9px] md:text-[10px] whitespace-nowrap tracking-wider">MASA T${noThn}<div class="text-[7px] md:text-[8px] font-bold text-gray-500 normal-case leading-tight">• Ada subjek PKA</div></th>`;
           thBaris1 += `<th class="border border-gray-300 p-1 md:p-1.5 bg-gray-100 text-gray-700 font-bold text-[10px] md:text-xs">${waktuMula}<br>${tamatPKAAwal}</th>`;
           let cur1 = tamatPKAAwal;
           for (let i = 0; i < rehatIdx; i++) {
@@ -4058,7 +4058,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
           trHeader.innerHTML = thBaris1;
 
           // Bina Baris Masa 2 (Hari Perhimpunan / Tiada PKA)
-          let thBaris2 = `<th class="border border-gray-300 px-2 py-1 bg-gray-100 text-gray-700 font-black text-[9px] md:text-[10px] whitespace-nowrap tracking-wider">MASA T${noThn}<div class="text-[7px] md:text-[8px] font-bold text-gray-500 normal-case leading-tight">• Ada PKA (kecuali PERH)</div></th>`;
+          let thBaris2 = `<th class="th-label-masa-pka border border-gray-300 px-2 py-1 bg-gray-100 text-gray-700 font-black text-[9px] md:text-[10px] whitespace-nowrap tracking-wider">MASA T${noThn}<div class="text-[7px] md:text-[8px] font-bold text-gray-500 normal-case leading-tight">• Ada PKA (kecuali PERH)</div></th>`;
           let cur2 = waktuMula;
           for (let i = 0; i < rehatIdx; i++) {
             let nxt = tambahMinitMasa(cur2, 30);
@@ -4089,11 +4089,11 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
             const renderSelBiasa = (idx, colspanVal = 1) => {
               const attrCS = colspanVal > 1 ? ` colspan="${colspanVal}"` : '';
               if (hari === hariPerhimpunan && idx === 0) {
-                return `<td${attrCS} class="border border-gray-300 p-2 bg-indigo-50 font-black text-indigo-900">PERHIMPUNAN</td>`;
+                return `<td${attrCS} class="sel-perhimpunan-kelas border border-gray-300 p-2 bg-indigo-50 font-black text-indigo-900">PERHIMPUNAN</td>`;
               }
               let obj = (idx < lim) ? slots[idx] : ((idx === lim || idx === lim + 1) ? slots[idx] : null);
               if (obj && obj.subjek === 'PERHIMPUNAN') {
-                return `<td${attrCS} class="border border-gray-300 p-2 bg-indigo-50 font-black text-indigo-900">PERHIMPUNAN</td>`;
+                return `<td${attrCS} class="sel-perhimpunan-kelas border border-gray-300 p-2 bg-indigo-50 font-black text-indigo-900">PERHIMPUNAN</td>`;
               }
               if (obj) {
                 let senaraiKodG = String(obj.kodGuru || '').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
@@ -4357,11 +4357,31 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
           dataHarianGuru[hari] = { sCikgu, maksSlotSekolahHariIni };
         });
 
+        // Semak sama ada slot indeks rehatIdx pada hari tanpa rehat benar-benar milik kelas yang aktif PKA (bermula 10:15) atau kelas tanpa PKA (bermula 10:00 - 10:30 colspan=2)
+        const adalahSlotSelepasPKA1015Guru = (slotObj, hariStr) => {
+          if (!slotObj || !slotObj.kodGuru || hariAdaRehatMap[hariStr]) return false;
+          const namaKls = slotObj.kodGuru;
+          const noT = dapatkanNoTahunKelas(namaKls);
+          const pkaSl = (f2_jadualSediaAda[namaKls] && f2_jadualSediaAda[namaKls][hariStr]) ? f2_jadualSediaAda[namaKls][hariStr][14] : null;
+          const kelasAdaPKAHariIni = Boolean(
+            (pkaSl && pkaSl.subjek === 'PKA') ||
+            (semakKelasAdaPKA(namaKls, noT) && adalahPKAAktifPadaHari(noT, hariStr) && (noT <= 2 || hariStr !== hariPerhimpunan))
+          );
+          if (!kelasAdaPKAHariIni) return false;
+          if (noT <= 2) {
+            return slotObj.subjek === 'TSMK' && getLimitKelasGuru(namaKls, hariStr) <= rehatIdx;
+          }
+          return true;
+        };
+
         if (!adaPKAT23Guru && !(isRehatPKA30Guru && tahunTanpaPKAGuruAwal.length > 0)) {
           // =========================================================================
           // KES 1: GURU HANYA MENGAJAR KELAS PKA TAHAP 1 SAHAJA
           // =========================================================================
-          const adaHariRehatTanpaPKAT1 = senaraiHari.some(h => hariAdaRehatMap[h] && pkaT1IkutHari[h].length === 0);
+          const adaHariRehatTanpaPKAT1 = senaraiHari.some(h =>
+            (hariAdaRehatMap[h] && pkaT1IkutHari[h].length === 0) ||
+            (!hariAdaRehatMap[h] && pkaT1IkutHari[h].length === 0 && Boolean(dataHarianGuru[h].sCikgu[rehatIdx]) && !adalahSlotSelepasPKA1015Guru(dataHarianGuru[h].sCikgu[rehatIdx], h))
+          );
           const attrRowspanT1 = adaHariRehatTanpaPKAT1 ? ' rowspan="2"' : '';
 
           let thHtml = `<th${attrRowspanT1} class="border border-gray-300 p-2 bg-gray-200 text-gray-800 font-black w-20 align-middle">HARI</th>`;
@@ -4386,7 +4406,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
           if (adaHariRehatTanpaPKAT1) {
             const trSubG = document.createElement('tr');
             trSubG.id = 'jadual-subheader-masa-guru';
-            trSubG.innerHTML = `<th colspan="2" class="border border-gray-300 p-1 md:p-2 bg-amber-50 text-amber-600 font-black text-center text-[10px] md:text-xs leading-tight">${mPKA1000} - ${rTamatPKAGuru}</th>`;
+            trSubG.innerHTML = `<th colspan="2" class="border border-gray-300 p-1 md:p-2 bg-amber-50 text-amber-600 font-black text-center text-[10px] md:text-xs leading-tight">${mPKA1000} - ${rTamat1030}</th>`;
             trHeaderGuru.insertAdjacentElement('afterend', trSubG);
           }
 
@@ -4400,7 +4420,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
             rowsHtml += `<td class="border border-gray-300 p-2 font-black bg-rose-100 text-rose-900 tracking-widest uppercase align-middle border-b-[3px] border-b-gray-800">${hari}</td>`;
 
             const limPKAT1HariIni = klsPKAT1.length > 0 ? Math.max(...klsPKAT1.map(k => getLimitKelasGuru(k, hari))) : -1;
-            const adaTsmkSelepasPKA1015 = Boolean(sCikgu[rehatIdx] && sCikgu[rehatIdx].subjek === 'TSMK' && getLimitKelasGuru(sCikgu[rehatIdx].kodGuru, hari) === rehatIdx);
+            const adaTsmkSelepasPKA1015 = adalahSlotSelepasPKA1015Guru(sCikgu[rehatIdx], hari);
 
             if (!adaRehatH && klsPKAT1.length > 0 && limPKAT1HariIni < rehatIdx) {
               // Hari Tiada Rehat & Masa Tamat Tahap 1 diubah suai lebih awal daripada 10:15 di Fasa 1
@@ -4657,11 +4677,11 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
             const klsPKAT1 = pkaT1IkutHari[hari];
             const klsPKAT23 = pkaT23IkutHari[hari];
 
-            rowsHtml += `<tr class="hover:bg-rose-50/50 transition-colors">`;
+           rowsHtml += `<tr class="hover:bg-rose-50/50 transition-colors">`;
             rowsHtml += `<td colspan="2" class="border border-gray-300 p-2 font-black bg-rose-100 text-rose-900 tracking-widest uppercase align-middle border-b-[3px] border-b-gray-800">${hari}</td>`;
 
             const limPKAT1HariIni = klsPKAT1.length > 0 ? Math.max(...klsPKAT1.map(k => getLimitKelasGuru(k, hari))) : -1;
-            const adaTsmkSelepasPKA1015 = Boolean(sCikgu[rehatIdx] && sCikgu[rehatIdx].subjek === 'TSMK' && getLimitKelasGuru(sCikgu[rehatIdx].kodGuru, hari) === rehatIdx);
+            const adaTsmkSelepasPKA1015 = adalahSlotSelepasPKA1015Guru(sCikgu[rehatIdx], hari);
 
             if (hari === hariPerhimpunan) {
               // Hari Perhimpunan: Semua kelas bermula serentak 07:30 - 10:00 tanpa anjakan PKA Tahap 2/3
@@ -15519,9 +15539,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
             if (isRowStart) tr += `<td class="border border-gray-300 p-2 font-black ${bgH} ${txtH} tracking-widest uppercase align-middle${exBorder}" rowspan="${rowspan}">${hari}</td>`;
             
-            // KOD BAHARU: Buang lajur Nama Guru pada paparan jadual cikgu
+            // KOD BAHARU: Buang lajur Nama Guru pada paparan jadual cikgu & tambah kelas sel-nama-kelas supaya tidak terpotong di PDF
             if (viewMode !== 'guru') {
-                tr += `<td class="border border-gray-300 p-2 font-extrabold bg-white text-gray-800 whitespace-nowrap text-[10px] md:text-xs text-left px-3${exBorder}">${labelTepi.toUpperCase()}</td>`;
+                tr += `<td class="sel-nama-kelas border border-gray-300 p-2 font-extrabold bg-white text-gray-800 whitespace-nowrap text-[10px] md:text-xs text-left px-3${exBorder}">${labelTepi.toUpperCase()}</td>`;
             }
             
             let tasmikSlot1 = arrSlots[maxSlot]; let tasmikSlot2 = arrSlots[maxSlot + 1]; 
@@ -15766,11 +15786,13 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; table-layout: fixed !important; margin: 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
                 thead { position: static !important; display: table-row-group !important; box-shadow: none !important; }
                 tr, th, td { page-break-inside: avoid !important; break-inside: avoid !important; }
-                th.w-20 { width: 40px !important; }
-                th.w-24 { width: 58px !important; }
+              th.w-20 { width: 40px !important; }
+                th.w-24 { width: 68px !important; }
+                th.th-label-masa-pka { width: 78px !important; white-space: normal !important; }
                 th { font-size: 7px !important; line-height: 1.05 !important; min-width: 0 !important; padding: 1px 1px !important; border: 1px solid #4b5563 !important; overflow: visible !important; }
                 th div { font-size: 6px !important; line-height: 1.05 !important; margin: 0 !important; }
                 td { font-size: 7px !important; line-height: 1.05 !important; min-width: 0 !important; padding: 1px 1px !important; border: 1px solid #4b5563 !important; height: auto !important; overflow: visible !important; vertical-align: middle !important; }
+                td.sel-nama-kelas { white-space: normal !important; word-break: normal !important; overflow-wrap: break-word !important; padding: 1px 2px !important; }
                 td > div.relative { height: auto !important; justify-content: center !important; }
                 td div { margin: 0 !important; line-height: 1.05 !important; }
                 td .font-black { font-size: 7.5px !important; line-height: 1.05 !important; }
@@ -15788,10 +15810,14 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 .header-teks h2 { font-size: 10px; font-weight: 700; color: #e11d48; margin: 2px 0 0 0; }
                 table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; table-layout: fixed !important; margin-bottom: 16px !important; }
                 thead { position: static !important; }
-                th.w-20 { width: 48px !important; }
-                th.w-24 { width: 64px !important; }
+                th.w-20 { width: 54px !important; }
+                th.w-24 { width: 98px !important; }
+                th.th-label-masa-pka { width: 102px !important; white-space: normal !important; padding: 3px 3px !important; }
                 th { font-size: 9.5px !important; min-width: 0 !important; padding: 4px 2px !important; border: 1px solid #6b7280 !important; overflow: visible !important; }
+                th div { font-size: 7.5px !important; line-height: 1.15 !important; white-space: normal !important; }
                 td { font-size: 9.5px !important; min-width: 0 !important; padding: 4px 1.5px !important; border: 1px solid #6b7280 !important; overflow: visible !important; vertical-align: middle !important; }
+                td.sel-nama-kelas { font-size: 9px !important; line-height: 1.15 !important; white-space: normal !important; word-break: normal !important; overflow-wrap: break-word !important; padding: 4px 5px !important; }
+                td.sel-perhimpunan-kelas { font-size: 7.8px !important; letter-spacing: -0.2px !important; }
                 td div { font-size: 10px !important; line-height: 1.2 !important; }
                 td .font-black { font-size: 10.5px !important; line-height: 1.15 !important; }
                 td .font-extrabold { font-size: 8.5px !important; line-height: 1.15 !important; }
