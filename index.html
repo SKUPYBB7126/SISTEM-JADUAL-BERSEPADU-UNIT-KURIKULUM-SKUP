@@ -898,8 +898,20 @@
 
                        <div class="bg-emerald-50/80 p-3 rounded-xl border border-emerald-200 shadow-sm flex-1 flex flex-col justify-between">
                         <div>
-                         <h3 class="text-[11px] font-black text-emerald-900 mb-1.5 uppercase tracking-widest flex items-center gap-1.5 border-b border-emerald-200 pb-1.5"><i class="fa-solid fa-mosque text-emerald-600"></i> Mod Tasmik (Lanjutan)</h3>
-                         <p class="text-[9.5px] font-bold text-gray-600 mb-2 leading-snug">Pilih hari kelas Tasmik (Waktu Tambahan 1 Jam auto-buka di hujung waktu).</p>
+                         <div class="flex items-center justify-between gap-1 border-b border-emerald-200 pb-1.5 mb-2">
+                          <h3 class="text-[11px] font-black text-emerald-900 uppercase tracking-widest flex items-center gap-1.5"><i class="fa-solid fa-mosque text-emerald-600"></i> Mod Tasmik</h3>
+                          <span id="badge-mod-tasmik" class="text-[8px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider">Hujung Waktu</span>
+                         </div>
+                         <input type="hidden" id="tetapan-jenis-tasmik" value="HUJUNG">
+                         <div class="grid grid-cols-2 gap-1 bg-white/90 p-1 rounded-lg border border-emerald-200 mb-2 shadow-sm">
+                          <button type="button" id="btn-tasmik-hujung" onclick="pilihJenisModTasmik('HUJUNG')" class="py-1.5 px-1.5 rounded-md text-[9.5px] font-black bg-emerald-600 text-white shadow-sm transition-all leading-tight">
+                           Hujung Waktu (+1j Auto)
+                          </button>
+                          <button type="button" id="btn-tasmik-dalam" onclick="pilihJenisModTasmik('DALAM')" class="py-1.5 px-1.5 rounded-md text-[9.5px] font-bold text-emerald-900 hover:bg-emerald-100/70 transition-all leading-tight">
+                           Dalam Jadual Biasa
+                          </button>
+                         </div>
+                         <p id="teks-info-mod-tasmik" class="text-[9px] font-bold text-gray-600 mb-2 leading-snug">Pilih hari kelas Tasmik (Waktu Tambahan 1 Jam auto-buka di hujung waktu sesi persekolahan).</p>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-bold text-emerald-900">
                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-emerald-100 shadow-sm cursor-pointer hover:bg-emerald-50 transition-all"><input type="checkbox" id="tasmik-isnin" onchange="hadkanTasmik()" class="w-3 h-3 text-emerald-600 rounded focus:ring-emerald-500 shrink-0"> Isnin</label>
@@ -1202,7 +1214,7 @@
               </h3>
               <p class="text-[11px] font-bold text-purple-800 bg-white/80 px-3 py-2 rounded-lg border border-purple-200 mt-2.5 flex items-start gap-2 shadow-sm leading-relaxed">
                  <i class="fa-solid fa-circle-info text-purple-600 mt-0.5 shrink-0"></i>
-                 <span><strong>Nota Penting Pengiraan Masa:</strong> Waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> dan <strong>Tasmik (TSMK)</strong> <em>(berjalan pada waktu tambahan di luar jadual asas)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>).</span>
+                 <span id="nota-pengiraan-masa-t13"><strong>Nota Penting Pengiraan Masa:</strong> Waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> dan <strong>Tasmik (TSMK)</strong> <em>(berjalan pada waktu tambahan di luar jadual asas)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>).</span>
               </p>
            </div>
            
@@ -1247,7 +1259,7 @@
               </h3>
               <p class="text-[11px] font-bold text-orange-900 bg-white/80 px-3 py-2 rounded-lg border border-orange-200 mt-2.5 flex items-start gap-2 shadow-sm leading-relaxed">
                  <i class="fa-solid fa-circle-info text-orange-600 mt-0.5 shrink-0"></i>
-                 <span><strong>Nota Penting Pengiraan Masa:</strong> Waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> dan <strong>Tasmik (TSMK)</strong> <em>(berjalan pada waktu tambahan di luar jadual asas)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>).</span>
+                 <span id="nota-pengiraan-masa-t46"><strong>Nota Penting Pengiraan Masa:</strong> Waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> dan <strong>Tasmik (TSMK)</strong> <em>(berjalan pada waktu tambahan di luar jadual asas)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>).</span>
               </p>
            </div>
            
@@ -2266,7 +2278,83 @@
        }
    };
 
-   // KOD BAHARU: Menarik Data Fasa 1 dari Google Sheets (Dengan Pembetulan Format Masa & Sokongan Kumpulan Hari A/B)
+   // =========================================================================
+   // KOD BAHARU: ENJIN 2 PILIHAN MOD TASMIK ('HUJUNG' vs 'DALAM' JADUAL BIASA)
+   // =========================================================================
+   window.jenisModTasmikGlobal = 'HUJUNG';
+
+   window.dapatkanJenisModTasmik = function() {
+       const el = document.getElementById('tetapan-jenis-tasmik');
+       const val = el ? String(el.value || '').trim().toUpperCase() : window.jenisModTasmikGlobal;
+       return val === 'DALAM' ? 'DALAM' : 'HUJUNG';
+   };
+
+   window.adalahTasmikDalamJadual = function() {
+       return window.dapatkanJenisModTasmik() === 'DALAM';
+   };
+
+   window.kemaskiniNotaPengiraanMasaUI = function() {
+       const isDalam = window.adalahTasmikDalamJadual();
+       const teksNota = isDalam
+           ? `<strong>Nota Penting Pengiraan Masa:</strong> Hanya waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>). Subjek <strong>Tasmik (TSMK)</strong> kini <strong>dikira masuk</strong> dalam jadual biasa — sila pastikan tambahan <strong>1 jam (2 masa)</strong> dibuat pada <strong>Jadual Matriks</strong>.`
+           : `<strong>Nota Penting Pengiraan Masa:</strong> Waktu bagi subjek <strong>Pendidikan Islam (PI)</strong> <em>(berjalan serentak dengan Pendidikan Moral)</em> dan <strong>Tasmik (TSMK)</strong> <em>(berjalan pada waktu tambahan di luar jadual asas)</em> <strong>tidak termasuk</strong> di dalam kiraan jumlah keseluruhan masa subjek (<strong>Diisi</strong>).`;
+
+       const n13 = document.getElementById('nota-pengiraan-masa-t13');
+       const n46 = document.getElementById('nota-pengiraan-masa-t46');
+       if (n13) n13.innerHTML = teksNota;
+       if (n46) n46.innerHTML = teksNota;
+   };
+
+   window.pilihJenisModTasmik = function(pilihan, senyap = false) {
+       const mod = (String(pilihan || '').trim().toUpperCase() === 'DALAM') ? 'DALAM' : 'HUJUNG';
+       window.jenisModTasmikGlobal = mod;
+
+       const inputHidden = document.getElementById('tetapan-jenis-tasmik');
+       const btnHujung = document.getElementById('btn-tasmik-hujung');
+       const btnDalam = document.getElementById('btn-tasmik-dalam');
+       const badgeMod = document.getElementById('badge-mod-tasmik');
+       const teksInfo = document.getElementById('teks-info-mod-tasmik');
+
+       if (inputHidden) inputHidden.value = mod;
+
+       if (btnHujung && btnDalam) {
+           if (mod === 'DALAM') {
+               btnDalam.className = "py-1.5 px-1.5 rounded-md text-[9.5px] font-black bg-teal-600 text-white shadow-sm transition-all leading-tight";
+               btnHujung.className = "py-1.5 px-1.5 rounded-md text-[9.5px] font-bold text-emerald-900 hover:bg-emerald-100/70 transition-all leading-tight";
+           } else {
+               btnHujung.className = "py-1.5 px-1.5 rounded-md text-[9.5px] font-black bg-emerald-600 text-white shadow-sm transition-all leading-tight";
+               btnDalam.className = "py-1.5 px-1.5 rounded-md text-[9.5px] font-bold text-emerald-900 hover:bg-emerald-100/70 transition-all leading-tight";
+           }
+       }
+
+       if (badgeMod) {
+           badgeMod.textContent = mod === 'DALAM' ? 'Dalam Jadual' : 'Hujung Waktu';
+           badgeMod.className = mod === 'DALAM'
+               ? "text-[8px] font-black bg-teal-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider"
+               : "text-[8px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider";
+       }
+
+       if (teksInfo) {
+           teksInfo.innerHTML = mod === 'DALAM'
+               ? `Disusun dalam slot jadual biasa seperti Subjek Bukan Teras pada hari dipilih (<span class="text-teal-800 font-black">Wajib +1 jam pada Jadual Matriks</span>).`
+               : `Pilih hari kelas Tasmik (Waktu Tambahan 1 Jam auto-buka di hujung waktu sesi persekolahan).`;
+       }
+
+       window.kemaskiniNotaPengiraanMasaUI();
+
+       if (!senyap) {
+           if (typeof simpanInputSubjekSeketika === 'function') simpanInputSubjekSeketika();
+           if (typeof renderSubjekFasa1 === 'function') renderSubjekFasa1();
+           if (typeof kemaskiniKapasitiLive === 'function') kemaskiniKapasitiLive();
+           if (typeof simpanLocalState === 'function') simpanLocalState();
+           const mesejToast = mod === 'DALAM'
+               ? 'Mod Tasmik: Dalam Jadual Biasa aktif! Tasmik kini dikira dalam Diisi — sila tambah 1 jam pada Jadual Matriks.'
+               : 'Mod Tasmik: Hujung Waktu aktif! Tasmik kembali dibuka di hujung sesi persekolahan (Tidak Dikira dalam Diisi).';
+           showToast(mesejToast, 'success');
+       }
+   };
+
+   // KOD BAHARU: Menarik Data Fasa 1 dari Google Sheets (Dengan Pembetulan Format Masa, Kumpulan Hari A/B & Mod Tasmik)
    async function fetchFasa1Data(preResult = null) {
       try {
         const result = preResult || await tarikJsonGoogleSheet('readFasa1');
@@ -2291,6 +2379,7 @@
           if (data.fasa1_asas && data.fasa1_asas.length > 1) {
                 let kelasDariCloud = [];
                 let rehatPKACloud = 15;
+                let jenisTasmikCloud = 'HUJUNG';
 
                 // Tetapkan Kumpulan Hari terlebih dahulu supaya pilihan Perhimpunan & pemetaan slot tepat
                 let kumpCloud = 'B';
@@ -2319,6 +2408,8 @@
                         if (item === "Tamat") setVal('waktu-rehat-jum-tamat', val);
                     } else if (kat === "Rehat_PKA") {
                         if (item === "Tempoh") rehatPKACloud = (parseInt(val, 10) === 30) ? 30 : 15;
+                    } else if (kat === "Tasmik_Mod") {
+                        if (item === "Jenis") jenisTasmikCloud = (String(val || '').trim().toUpperCase() === 'DALAM') ? 'DALAM' : 'HUJUNG';
                     } else if (kat === "Hari_Rehat") {
                         setCheck('rehat-' + cariDomCheckHari(item), val);
                     } else if (kat === "Tasmik_Hari") {
@@ -2343,11 +2434,12 @@
                 if (kelasDariCloud.length > 0) {
                     senaraiKelasFasa1 = window.nyahDuplikasiDanSusunKelasFasa1(kelasDariCloud);
                 }
+                if(typeof window.pilihJenisModTasmik === 'function') window.pilihJenisModTasmik(jenisTasmikCloud, true);
                 if(typeof window.pilihTempohRehatPKA === 'function') window.pilihTempohRehatPKA(rehatPKACloud, true);
                 if(typeof renderKadboardKelasFasa1 === 'function') renderKadboardKelasFasa1();
                 if(typeof window.segarkanSemuaDropdownKelasFasa2 === 'function') window.segarkanSemuaDropdownKelasFasa2();
                 if(typeof kawalInputRehat === 'function') kawalInputRehat(true);
-                if(typeof hadkanTasmik === 'function') hadkanTasmik();
+                if(typeof hadkanTasmik === 'function') hadkanTasmik(true);
                 if(typeof kawalPilihanPJ === 'function') kawalPilihanPJ();
                 if(typeof kawalHariPerhimpunanPKA === 'function') kawalHariPerhimpunanPKA(true);
             }
@@ -2769,12 +2861,13 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         return [mulaSekolahMinit + slotIdx * 30, mulaSekolahMinit + (slotIdx + 1) * 30];
       }
     }
-    function ekstrakSlotSahUntukGuruGanti(namaKelas, objSlot) {
+  function ekstrakSlotSahUntukGuruGanti(namaKelas, objSlot) {
       if (!objSlot || !objSlot.subjek || !objSlot.kodGuru || objSlot.kodGuru === '-') return [];
       const subUpper = String(objSlot.subjek).trim().toUpperCase();
+      const isTasmikDalam = (typeof window.adalahTasmikDalamJadual === 'function') && window.adalahTasmikDalamJadual();
 
-      // 1. Kecualikan Perhimpunan, Rehat, Tamat & Tasmik (TSMK)
-      if (subUpper === 'PERHIMPUNAN' || subUpper === 'REHAT' || subUpper === 'TAMAT' || subUpper.includes('TSMK') || subUpper.includes('TASMIK')) {
+      // 1. Kecualikan Perhimpunan, Rehat, Tamat & Tasmik Hujung Waktu (Jika Mod Tasmik = DALAM, TSMK berjalan dalam jadual biasa & disegerak)
+      if (subUpper === 'PERHIMPUNAN' || subUpper === 'REHAT' || subUpper === 'TAMAT' || (!isTasmikDalam && (subUpper.includes('TSMK') || subUpper.includes('TASMIK')))) {
         return [];
       }
 
@@ -7950,11 +8043,15 @@ let selObj = null;
         if(btn && pop && !btn.contains(e.target) && !pop.contains(e.target)) pop.classList.add('hidden');
     });
 
-// Pelukis (Renderer) UI Subjek Fasa 1 (6 Tahun Asing)
+// Pelukis (Renderer) UI Subjek Fasa 1 (6 Tahun Asing — Sokong Lencana Dinamik Mod Tasmik)
     function renderSubjekFasa1() {
+        const tasmikDalamJadual = (typeof window.adalahTasmikDalamJadual === 'function') && window.adalahTasmikDalamJadual();
+        if (typeof window.kemaskiniNotaPengiraanMasaUI === 'function') window.kemaskiniNotaPengiraanMasaUI();
+
         const isSubjekKecuali = (namaStr) => {
             let val = (namaStr || '').toUpperCase();
-            return val.includes('TSMK') || val.includes('ISLAM') || val === 'PI';
+            if (!tasmikDalamJadual && (val.includes('TSMK') || val.includes('TASMIK'))) return true;
+            return val.includes('ISLAM') || val === 'PI' || /\(PI\)/.test(val);
         };
 
         const setHtml = (id, arr, colorCode, tIndex) => {
@@ -8077,7 +8174,8 @@ let selObj = null;
                 kha_t4: getStateVal('waktu-kha-t4') || '13:15', kha_t5: getStateVal('waktu-kha-t5') || '13:15', kha_t6: getStateVal('waktu-kha-t6') || '13:15',
                 jum_t4: getStateVal('waktu-jum-t4') || '10:30', jum_t5: getStateVal('waktu-jum-t5') || '10:30', jum_t6: getStateVal('waktu-jum-t6') || '10:30'
             },
-            f1_tasmik: {
+          f1_tasmik: {
+                jenis: (typeof window.dapatkanJenisModTasmik === 'function') ? window.dapatkanJenisModTasmik() : 'HUJUNG',
                 isnin: document.getElementById('tasmik-isnin').checked, selasa: document.getElementById('tasmik-selasa').checked,
                 rabu: document.getElementById('tasmik-rabu').checked, khamis: document.getElementById('tasmik-khamis').checked, jumaat: document.getElementById('tasmik-jumaat').checked
             },
@@ -8150,10 +8248,14 @@ let selObj = null;
                     setVal('waktu-jum-t4', state.f1_waktu.jum_t4); setVal('waktu-jum-t5', state.f1_waktu.jum_t5); setVal('waktu-jum-t6', state.f1_waktu.jum_t6);
                 }
                 
-                if(state.f1_tasmik && document.getElementById('tasmik-isnin')) {
+               if(state.f1_tasmik && document.getElementById('tasmik-isnin')) {
                     document.getElementById('tasmik-isnin').checked = state.f1_tasmik.isnin; document.getElementById('tasmik-selasa').checked = state.f1_tasmik.selasa;
                     document.getElementById('tasmik-rabu').checked = state.f1_tasmik.rabu; document.getElementById('tasmik-khamis').checked = state.f1_tasmik.khamis;
-                    document.getElementById('tasmik-jumaat').checked = state.f1_tasmik.jumaat; hadkanTasmik();
+                    document.getElementById('tasmik-jumaat').checked = state.f1_tasmik.jumaat;
+                    if (typeof window.pilihJenisModTasmik === 'function') {
+                        window.pilihJenisModTasmik(state.f1_tasmik.jenis || 'HUJUNG', true);
+                    }
+                    hadkanTasmik(true);
                 }
 
                 if(state.f1_pj && document.getElementById('pj-isnin')) {
@@ -8514,9 +8616,11 @@ let selObj = null;
             hariAdaRehat[h.key] = cbR ? cbR.checked : !h.isAkhir;
         });
 
+     const tasmikDalamLive = (typeof window.adalahTasmikDalamJadual === 'function') && window.adalahTasmikDalamJadual();
        const abaiKiraan = (namaStr) => {
             let val = (namaStr || '').toUpperCase();
-            return val.includes('TSMK') || val.includes('ISLAM') || val === 'PI';
+            if (!tasmikDalamLive && (val.includes('TSMK') || val.includes('TASMIK'))) return true;
+            return val.includes('ISLAM') || val === 'PI' || /\(PI\)/.test(val);
         };
 
         const semakJumlah = (arr, tIndex) => {
@@ -8794,6 +8898,14 @@ let selObj = null;
 
        simpanInputSubjekSeketika();
 
+       const adaSubjekTSMKF1 = [arraySubjekTahap1, arraySubjekTahap2, arraySubjekTahap3, arraySubjekTahap4, arraySubjekTahap5, arraySubjekTahap6]
+           .some(arr => arr.some(s => s && s.nama && (s.nama.toUpperCase().includes('TSMK') || s.nama.toUpperCase().includes('TASMIK')) && (parseFloat(s.waktu) || 0) > 0));
+       const bilHariTasmikAktif = ['isnin', 'selasa', 'rabu', 'khamis', 'jumaat'].filter(h => document.getElementById('tasmik-' + h) && document.getElementById('tasmik-' + h).checked).length;
+       if (adaSubjekTSMKF1 && bilHariTasmikAktif < 1) {
+           showToast('RALAT MOD TASMIK: Sila tanda sekurang-kurangnya 1 hari pada kad Mod Tasmik!', 'error');
+           return;
+       }
+
        // Pengesahan Ketat Penyelarasan Subjek Pembentukan Karakter (PKA) Antara Kad & Peruntukan Subjek Tahun 1-6
        let senaraiSemuaTahun = [arraySubjekTahap1, arraySubjekTahap2, arraySubjekTahap3, arraySubjekTahap4, arraySubjekTahap5, arraySubjekTahap6];
      const konfigSimpan = window.dapatkanKonfigKumpulanHari();
@@ -8875,6 +8987,7 @@ let selObj = null;
        let fasa1_asas = [
            ["KATEGORI", "ITEM", "NILAI"],
            ["Kumpulan_Hari", "Pilihan", konfigSimpan.kod],
+           ["Tasmik_Mod", "Jenis", (typeof window.dapatkanJenisModTasmik === 'function') ? window.dapatkanJenisModTasmik() : 'HUJUNG'],
            ["Perhimpunan", "Hari", val('tetapan-perhimpunan')],
            ["Perhimpunan", "Tamat", val('waktu-perhimpunan-tamat')],
            ["Rehat_Biasa", "Mula", val('waktu-rehat-mula')],
@@ -10611,24 +10724,34 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
     }
 
 
-    // KOD BAHARU: Fungsi Mengunci Checkbox Tasmik (Telah dibuka kepada 5 hari untuk Auto-Scatter)
-    function hadkanTasmik() {
+   // KOD BAHARU: Fungsi Mengawal & Menyerlahkan Pilihan Hari Tasmik (Sehingga 5 Hari)
+    function hadkanTasmik(senyap = false) {
         const cbs = ['isnin', 'selasa', 'rabu', 'khamis', 'jumaat'].map(h => document.getElementById(`tasmik-${h}`));
         const checkedCount = cbs.filter(cb => cb && cb.checked).length;
         
         cbs.forEach(cb => {
-            if (cb && !cb.checked) {
-                if (checkedCount >= 5) {
-                    cb.disabled = true;
-                    cb.closest('label').classList.add('opacity-40', 'cursor-not-allowed', 'bg-gray-50');
+            if (!cb) return;
+            const lbl = cb.closest('label');
+            if (lbl) {
+                if (cb.checked) {
+                    lbl.classList.remove('bg-white', 'border-emerald-100', 'opacity-40', 'cursor-not-allowed', 'bg-gray-50');
+                    lbl.classList.add('bg-emerald-100', 'border-emerald-300');
                 } else {
-                    cb.disabled = false;
-                    cb.closest('label').classList.remove('opacity-40', 'cursor-not-allowed', 'bg-gray-50');
+                    lbl.classList.remove('bg-emerald-100', 'border-emerald-300');
+                    lbl.classList.add('bg-white', 'border-emerald-100');
+                    if (checkedCount >= 5) {
+                        cb.disabled = true;
+                        lbl.classList.add('opacity-40', 'cursor-not-allowed', 'bg-gray-50');
+                    } else {
+                        cb.disabled = false;
+                        lbl.classList.remove('opacity-40', 'cursor-not-allowed', 'bg-gray-50');
+                    }
                 }
             }
         });
+        if (!senyap && typeof simpanLocalState === 'function') simpanLocalState();
     }
-    setTimeout(hadkanTasmik, 500); // Laksanakan semasa sistem dimuatkan
+    setTimeout(() => hadkanTasmik(true), 500); // Laksanakan semasa sistem dimuatkan
 
     // KOD BAHARU: Fungsi Kawalan Pilihan Hari Pendidikan Jasmani (Minimum 2 Hari Wajib)
     function kawalPilihanPJ(el) {
@@ -10875,11 +10998,35 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             });
         });
 
-        if (isuWaktuHujung > 0) {
-            markah -= (isuWaktuHujung * 2);
-            logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">${isuWaktuHujung} kelas terpaksa belajar Subjek Teras pada 30 minit terakhir.</span></div>`);
+       const tasmikDalamHC = (typeof window.adalahTasmikDalamJadual === 'function') && window.adalahTasmikDalamJadual();
+        let isuTsmkDalam = 0;
+        let adaSlotTsmkDalamHC = false;
+        if (tasmikDalamHC) {
+            const hariTasmikBolehHC = {};
+            konfigHC.hari.forEach(hObj => {
+                const cbT = document.getElementById(`tasmik-${hObj.domCheck}`);
+                hariTasmikBolehHC[hObj.key] = cbT ? cbT.checked : hObj.isAkhir;
+            });
+            f2_senaraiKelasUnik.forEach(kelas => {
+                senaraiHari.forEach(hari => {
+                    let limit = getLimitLocal(kelas, hari);
+                    let slotsH = (f2_jadualSediaAda[kelas] && f2_jadualSediaAda[kelas][hari]) ? f2_jadualSediaAda[kelas][hari] : [];
+                    for (let idx = 0; idx < limit; idx++) {
+                        if (slotsH[idx] && String(slotsH[idx].subjek || '').toUpperCase().includes('TSMK')) {
+                            adaSlotTsmkDalamHC = true;
+                            if (!hariTasmikBolehHC[hari] || idx >= limit - 1) isuTsmkDalam++;
+                        }
+                    }
+                });
+            });
+        }
+
+        if (isuWaktuHujung > 0 || isuTsmkDalam > 0) {
+            markah -= (isuWaktuHujung * 2) + (isuTsmkDalam * 5);
+            logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">${isuWaktuHujung > 0 ? `${isuWaktuHujung} kelas belajar Subjek Teras pada 30 minit terakhir. ` : ''}${isuTsmkDalam > 0 ? `Terdapat ${isuTsmkDalam} slot Tasmik (Dalam Jadual) pada waktu terakhir / luar hari pilihan.` : ''}</span></div>`);
         } else {
-            logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">Waktu 30 minit sebelum balik bebas dari Subjek Teras (Sempurna).</span></div>`);
+            const infoTambahanTsmkHC = (tasmikDalamHC && adaSlotTsmkDalamHC) ? ' & Tasmik (Dalam Jadual) bebas waktu terakhir sekolah' : '';
+            logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">Waktu 30 minit sebelum balik bebas dari Subjek Teras${infoTambahanTsmkHC} (Sempurna).</span></div>`);
         }
 
         // 3. Semakan Kepenatan Guru (Sasaran <= 3 Masa, Talian Hayat = 4 Masa, Haram >= 5 Masa; Tasmik dikecualikan sepenuhnya)
@@ -11055,7 +11202,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             if (!slotAsal) return false;
 
             const semakSubjekSah = (subJiran) => {
-                if (!subJiran || subJiran === 'PERHIMPUNAN' || subJiran.toUpperCase().includes('TSMK') || subJiran === 'PKA') return false;
+                if (!subJiran || subJiran === 'PERHIMPUNAN' || (!tasmikDalamHC && subJiran.toUpperCase().includes('TSMK')) || subJiran === 'PKA') return false;
                 if (hanyaTeras) return senaraiSubjekTerasHC.includes(subJiran);
                 if (!benarkanPIPM && subJiran === 'PI / PM') return false;
                 return true;
@@ -11172,14 +11319,14 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 }
             });
 
-            // 4B. Semakan Subjek Bukan Teras & Gabungan PI / PM (Anti-Terpisah Sehari, Tiada 3 Masa Subjek Sama & Sokongan 2+1)
+            // 4B. Semakan Subjek Bukan Teras, Tasmik (Mod Dalam) & Gabungan PI / PM (Anti-Terpisah Sehari, Tiada 3 Masa Subjek Sama & Sokongan 2+1)
             let setSubjekLain = new Set();
             senaraiHari.forEach(hSemak => {
                 let limitH = getLimitLocal(kSemak, hSemak);
                 let slotsH = f2_jadualSediaAda[kSemak] && f2_jadualSediaAda[kSemak][hSemak] ? f2_jadualSediaAda[kSemak][hSemak] : [];
                 for (let idx = 0; idx < limitH; idx++) {
                     const sNama = slotsH[idx] ? slotsH[idx].subjek : null;
-                    if (!sNama || sNama === 'PERHIMPUNAN' || sNama.toUpperCase().includes('TSMK') || sNama === 'PKA' || sNama.includes('PJ') || senaraiSubjekTerasHC.includes(sNama)) continue;
+                    if (!sNama || sNama === 'PERHIMPUNAN' || (!tasmikDalamHC && sNama.toUpperCase().includes('TSMK')) || sNama === 'PKA' || sNama.includes('PJ') || senaraiSubjekTerasHC.includes(sNama)) continue;
                     setSubjekLain.add(sNama);
                 }
             });
@@ -11560,7 +11707,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
        }
 
 
-  // KOD BAHARU: Radar Keselamatan Pro (Cross-Check Fasa 1 Secara Terperinci Termasuk Kapasiti PKA)
+  // KOD BAHARU: Radar Keselamatan Pro (Cross-Check Fasa 1 Secara Terperinci Termasuk Kapasiti PKA & Mod Tasmik)
+       const tasmikDalamJadual = (typeof window.adalahTasmikDalamJadual === 'function') && window.adalahTasmikDalamJadual();
        let ralatKapasiti = null;
        for (let i = 0; i < f2_senaraiKelasUnik.length; i++) {
            let kelas = f2_senaraiKelasUnik[i];
@@ -11575,7 +11723,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
            tugasKelasIni.forEach(tugas => {
                let namaSub = tugas.subjek.toUpperCase();
                const wTugas = parseFloat(tugas.waktu) || 0;
-               if (!namaSub.includes('TSMK') && !namaSub.includes('PKA')) {
+               if ((!namaSub.includes('TSMK') || tasmikDalamJadual) && !namaSub.includes('PKA')) {
                    totalWaktuPdP = Math.round((totalWaktuPdP + wTugas) * 10) / 10;
                }
                
@@ -11608,7 +11756,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    let namaSubReq = subReq.nama.match(/\(([^)]+)\)/);
                    let kSub = isSubReqPKA ? 'PKA' : (namaSubReq ? namaSubReq[1].trim() : subReq.nama).toUpperCase();
                    
-                   if (kSub.includes('TSMK')) return; 
+                   if (!tasmikDalamJadual && kSub.includes('TSMK')) return;
                    
                    let diisi = subjekDiisi[kSub] || 0;
                    let wReq = parseFloat(subReq.waktu) || 0;
@@ -11764,14 +11912,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
            return true; 
        };
 
-       // PRA-SEMAKAN PINTAR (GATEKEEPER) KAPASITI HARI TASMIK & PJ MERENTAS TAHUN 1-6 SEBELUM ENJIN BERMULA
+      // PRA-SEMAKAN PINTAR (GATEKEEPER) KAPASITI HARI TASMIK & PJ MERENTAS TAHUN 1-6 SEBELUM ENJIN BERMULA
        const senaraiSemakTSMK = tugasSelepasGabung.filter(t => t.subjek === "TSMK" && (parseFloat(t.waktu) || 0) > 0);
        if (senaraiSemakTSMK.length > 0 && hariTasmikPilihan.length === 0) {
            hideLoading();
            showToast('RALAT FASA 1: Terdapat tugasan Tasmik (TSMK) didaftarkan, tetapi tiada hari ditanda pada Mod Tasmik di Fasa 1!', 'error');
            return;
        }
-       if (senaraiSemakTSMK.length > 0) {
+       if (senaraiSemakTSMK.length > 0 && !tasmikDalamJadual) {
+           // MOD 1 (ASAL): HUJUNG WAKTU PERSEKOLAHAN (+1 JAM AUTO DI LUAR JADUAL ASAS)
            let petaGuruTSMK = {};
            senaraiSemakTSMK.forEach(t => {
                t.kodGuru.split(' / ').map(x => x.trim()).filter(Boolean).forEach(kodG => {
@@ -11822,12 +11971,60 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                          Cikgu <span class="text-emerald-700 font-black">${namaPenuhG}</span> mengajar Tasmik bagi kelas <span class="font-black text-gray-900">${senaraiKlsG}</span> (<strong class="text-rose-600">perlu ${sesiPerlu} sesi</strong>), tetapi hari Mod Tasmik yang ditanda di Fasa 1 (<span class="font-black text-indigo-700">${hariTasmikPilihan.join(', ')}</span>) hanya muat <strong class="text-rose-600">${kapasitiSesi} sesi</strong> kerana masa tamat kelas bertindih.
                        </p>
                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs font-bold text-emerald-900 mb-4">
-                         💡 Penyelesaian: Sila tanda sekurang-kurangnya <strong>${sesiPerlu} hari</strong> pada kad <strong>Mod Tasmik (Lanjutan)</strong> di Fasa 1 &amp; tekan Simpan.
+                         💡 Penyelesaian: Sila tanda sekurang-kurangnya <strong>${sesiPerlu} hari</strong> pada kad <strong>Mod Tasmik</strong> di Fasa 1 &amp; tekan Simpan.
                        </div>
                        <button onclick="this.closest('.fixed').remove(); switchTab(4);" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-colors uppercase tracking-widest text-xs shadow-md">Pergi Ke Tetapan Fasa 1</button>
                      </div>
                    `;
                    document.body.appendChild(modalTsmk);
+                   return;
+               }
+           }
+       } else if (senaraiSemakTSMK.length > 0 && tasmikDalamJadual) {
+           // MOD 2 (BAHARU): TASMIK DALAM JADUAL BIASA (SEPERTI SUBJEK BUKAN TERAS & BUKAN WAKTU TERAKHIR SEKOLAH)
+           for (const tTsmk of senaraiSemakTSMK) {
+               const wPerlu = Math.round(parseFloat(tTsmk.waktu) || 0);
+               let jumRuangKelas = 0;
+               hariTasmikPilihan.forEach(hT => {
+                   const limH = getLimit(tTsmk.kelas, hT);
+                   const wajib5H = (hT === hariPerhimpunan ? 1 : 0) + tugasSelepasGabung
+                       .filter(x => x.kelas === tTsmk.kelas && x.subjek !== "PKA" && x.subjek !== "TSMK" && !x.subjek.includes("PJ") && (parseFloat(x.waktu) || 0) >= 9)
+                       .reduce((s, x) => s + ((parseFloat(x.waktu) || 0) >= 10 ? 2 : 1), 0);
+                   const bakiSelepasWajib = Math.max(0, limH - wajib5H);
+                   const maksSebelumAkhir = Math.max(0, (limH - 1) - (hT === hariPerhimpunan ? 1 : 0));
+                   jumRuangKelas += Math.min(2, bakiSelepasWajib, maksSebelumAkhir);
+               });
+               if (jumRuangKelas < wPerlu) {
+                   hideLoading();
+                   showToast(`RUANG TASMIK (${tTsmk.kelas}): Hari [${hariTasmikPilihan.join(', ')}] hanya berbaki ${jumRuangKelas} slot (perlu ${wPerlu} waktu bukan akhir). Sila tambah masa hari tersebut pada Jadual Matriks atau tanda hari Tasmik lain di Fasa 1!`, 'error');
+                   return;
+               }
+           }
+
+           let petaWaktuGuruTSMK = {};
+           senaraiSemakTSMK.forEach(t => {
+               t.kodGuru.split(' / ').map(x => x.trim()).filter(Boolean).forEach(kodG => {
+                   petaWaktuGuruTSMK[kodG] = (petaWaktuGuruTSMK[kodG] || 0) + Math.round(parseFloat(t.waktu) || 0);
+               });
+           });
+
+           for (const kodG of Object.keys(petaWaktuGuruTSMK)) {
+               let kapGuruDalam = 0;
+               hariTasmikPilihan.forEach(hT => {
+                   const maksLimH = Math.max(0, ...f2_senaraiKelasUnik.map(k => getLimit(k, hT)));
+                   const tolakPerh = (hT === hariPerhimpunan) ? 1 : 0;
+                   if (hariAdaRehat[hT]) {
+                       const n1 = Math.max(0, rehatIndex - tolakPerh);
+                       const n2 = Math.max(0, (maksLimH - 1) - rehatIndex);
+                       kapGuruDalam += (n1 - Math.floor(n1 / 5)) + (n2 - Math.floor(n2 / 5));
+                   } else {
+                       const n = Math.max(0, (maksLimH - 1) - tolakPerh);
+                       kapGuruDalam += (n - Math.floor(n / 5));
+                   }
+               });
+               if (petaWaktuGuruTSMK[kodG] > kapGuruDalam) {
+                   hideLoading();
+                   showToast(`HARI MOD TASMIK TIDAK MENCUKUPI: Cikgu ${kodG} memegang ${petaWaktuGuruTSMK[kodG]} waktu Tasmik (melebihi kapasiti ${kapGuruDalam} slot bukan waktu akhir pada [${hariTasmikPilihan.join(', ')}]). Sila tanda hari tambahan pada Mod Tasmik di Fasa 1!`, 'error');
                    return;
                }
            }
@@ -11972,13 +12169,13 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
            // Kasta 1: Subjek Teras BM, BI, MT, SN (12m=[3,3,2,2,2]; Genap<=10m=Maks 2m; Ganjil=2m+1m)
            // Kasta 2: Elektif Pertengahan (SEJ, RBT, BIB, AM)
            // Kasta 3: Pengisi Hujung Natural (PSV, PMZ, PK, PI / PM, PM, PI)
-           let tugasSemasa = JSON.parse(JSON.stringify(tugasSelepasGabung));
+         let tugasSemasa = JSON.parse(JSON.stringify(tugasSelepasGabung));
            tugasSemasa.forEach(t => {
                let subj = t.subjek;
                t.waktuAsal = parseFloat(t.waktu) || 0;
                if (subj.includes("PJ")) t.kasta = 0; 
                else if (["BM", "BI", "MT", "SN"].includes(subj)) t.kasta = 1; 
-               else if (["SEJ", "RBT", "BIB", "AM"].includes(subj)) t.kasta = 2;
+               else if (["SEJ", "RBT", "BIB", "AM"].includes(subj) || (tasmikDalamJadual && subj === "TSMK")) t.kasta = 2;
                else t.kasta = 3; 
                t.rawak = Math.random(); 
            });
@@ -12001,8 +12198,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                return bilSerentak < 2;
            };
 
-          // FASA 0 PENJADUALAN GLOBAL TASMIK (TSMK) MERENTAS TAHUN 1-6 (DIKUNCI AWAL SUPAYA TIDAK DISEKAT SUBJEK PETANG KELAS LAIN)
-           let senaraiTugasTSMKGlobal = tugasSemasa.filter(t => t.subjek === "TSMK" && t.waktu > 0);
+          // FASA 0 PENJADUALAN GLOBAL TASMIK (HANYA AKTIF UNTUK MOD 'HUJUNG' WAKTU PERSEKOLAHAN; DILANGKAU JIKA MOD 'DALAM')
+           let senaraiTugasTSMKGlobal = !tasmikDalamJadual ? tugasSemasa.filter(t => t.subjek === "TSMK" && t.waktu > 0) : [];
            if (senaraiTugasTSMKGlobal.length > 0) {
                let kiraanSesiGuruTSMK = {};
                let giliranSesiTSMK = [];
@@ -12142,10 +12339,14 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    skorPadatJumaatKelas[kls] = skorJ;
                });
 
-               const bolehMuatHariPJ = (klsUji, szUji, hUji, guruUji = '') => {
+             const bolehMuatHariPJ = (klsUji, szUji, hUji, guruUji = '') => {
                    let wajibH = tugasSelepasGabung
                        .filter(t => t.kelas === klsUji && t.subjek !== "PKA" && t.subjek !== "TSMK" && !t.subjek.includes("PJ") && (parseFloat(t.waktu) || 0) >= 9)
                        .reduce((jum, t) => jum + ((parseFloat(t.waktu) || 0) >= 10 ? 2 : 1), 0);
+                   if (tasmikDalamJadual && hariTasmikPilihan.length === 1 && hariTasmikPilihan[0] === hUji) {
+                       const tsmkKls = tugasSelepasGabung.find(t => t.kelas === klsUji && t.subjek === "TSMK" && (parseFloat(t.waktu) || 0) > 0);
+                       if (tsmkKls) wajibH += Math.min(2, Math.round(parseFloat(tsmkKls.waktu) || 0));
+                   }
                    let kapH = getLimit(klsUji, hUji) - (hUji === hariPerhimpunan ? 1 : 0);
                    if (kapH < (wajibH + szUji)) return false;
 
@@ -13199,7 +13400,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
            let setGuruPetangPKA30 = {};
            let setGuruPetangBiasa1030 = {};
            tugasSelepasGabung.forEach(t => {
-               if ((parseFloat(t.waktu) || 0) <= 0 || t.subjek === "TSMK") return;
+               if ((parseFloat(t.waktu) || 0) <= 0 || (!tasmikDalamJadual && t.subjek === "TSMK")) return;
                let wPenuh = parseFloat(t.waktu) || 0;
                (t.kodGuru || '').split(' / ').map(x => x.trim()).filter(Boolean).forEach(kodG => {
                    petaBebanGuruGlobal[kodG] = (petaBebanGuruGlobal[kodG] || 0) + wPenuh;
@@ -13222,7 +13423,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                petaGuruRentasPetangPKA30[kodG] = (tempohRehatPKAF2 === 30) && Boolean(setGuruPetangPKA30[kodG] && setGuruPetangBiasa1030[kodG]);
            });
 
-           let senaraiTugasSusunGlobal = tugasSemasa.filter(t => t.waktu > 0 && t.subjek !== "PKA" && t.subjek !== "TSMK");
+           let senaraiTugasSusunGlobal = tugasSemasa.filter(t => t.waktu > 0 && t.subjek !== "PKA" && (tasmikDalamJadual || t.subjek !== "TSMK"));
            senaraiTugasSusunGlobal.forEach(t => {
                let wAsal = t.waktuAsal || t.waktu;
                let isDwiGuru = Boolean(t.subjek.includes(' / ') || (t.kodGuru && t.kodGuru.includes(' / ')));
@@ -13231,13 +13432,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                else if (wAsal >= 9) t._kastaGlobal = 1; // Subjek 5-Hari Wajib (BM 10-12m, BI 10m, AM >=9m) semua kelas dikunci dahulu
                else if (isKelasBalikAwal && ["BM", "BI", "MT", "SN"].includes(t.subjek)) t._kastaGlobal = 1.15; // Utamakan MT & SN kelas balik awal (1 Sopan)
                else if (isDwiGuru) t._kastaGlobal = 1.2; // Subjek Dwi-Guru (PI / PM & AM 2 Guru) semua kelas sebelum slot guru diambil elektif
+               else if (tasmikDalamJadual && t.subjek === "TSMK") t._kastaGlobal = (hariTasmikPilihan.length <= 3) ? 1.25 : 2; // Tasmik Dalam Jadual (Ikut kekangan hari dipilih & bukan waktu akhir)
                else if (["BM", "BI", "MT", "SN"].includes(t.subjek)) t._kastaGlobal = 1.5; // Baki Subjek Teras (MT, SN) semua kelas
                else if (["SEJ", "RBT", "BIB", "AM"].includes(t.subjek)) t._kastaGlobal = 2; // Elektif Pertengahan semua kelas
                else t._kastaGlobal = 3; // Pengisi Hujung (PSV, PK, PMZ) semua kelas
 
                t._waktuAsal = wAsal;
                t._kapasitiKelas = petaKapasitiKelasGlobal[t.kelas] || 50;
-             t._hariKosongSemasa = hariHari.filter(h =>
+               const rujukanHariSub = (tasmikDalamJadual && t.subjek === "TSMK") ? hariTasmikPilihan : hariHari;
+               t._hariKosongSemasa = rujukanHariSub.filter(h =>
                    !f2_jadualSediaAda[t.kelas][h].slice(0, getLimit(t.kelas, h)).some(st => st && st.subjek === t.subjek)
                ).length;
                t._kelasAdaPKA = hariHari.some(h =>
@@ -13252,7 +13455,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                t._selesaiSusun = false;
            });
 
-           const senaraiKastaGlobal = [0, 1, 1.15, 1.2, 1.5, 2, 3];
+           const senaraiKastaGlobal = [0, 1, 1.15, 1.2, 1.25, 1.5, 2, 3];
            let kelas = '';
 
            for (let idxKastaGlobal = 0; idxKastaGlobal < senaraiKastaGlobal.length; idxKastaGlobal++) {
@@ -13334,7 +13537,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    const senaraiTeras = ["BM", "BI", "MT", "SN"];
 
                    const semakSubjekJiranSah = (subJiran) => {
-                       if (!subJiran || subJiran === 'PERHIMPUNAN' || subJiran.toUpperCase().includes('TSMK') || subJiran === 'PKA') return false;
+                       if (!subJiran || subJiran === 'PERHIMPUNAN' || (!tasmikDalamJadual && subJiran.toUpperCase().includes('TSMK')) || subJiran === 'PKA') return false;
                        if (hanyaTeras) return senaraiTeras.includes(subJiran);
                        if (!benarkanPIPM && subJiran === 'PI / PM') return false;
                        return true;
@@ -13399,13 +13602,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    kelasSemasaGlobalF2 = kelas;
                    tugas._selesaiSusun = true;
 
-                   let subjek = tugas.subjek; let kasta = tugas.kasta; let bakiWaktu = tugas.waktu;
+                 let subjek = tugas.subjek; let kasta = tugas.kasta; let bakiWaktu = tugas.waktu;
                    let waktuAsalTugas = tugas.waktuAsal || tugas.waktu;
-                   let namaGuru = tugas.kodGuru; let warna = "text-emerald-600";
+                   let isTSMKDalam = (tasmikDalamJadual && subjek === "TSMK");
+                   let namaGuru = tugas.kodGuru; let warna = isTSMKDalam ? "text-cyan-600" : "text-emerald-600";
                    let isTerasSubjek = (subjek.includes("BM") || subjek.includes("BI") || subjek.includes("MT") || subjek.includes("SN"));
-                   let bolehPecahSokongTeras = (!isTerasSubjek && waktuAsalTugas < 9 && !subjek.includes("PJ") && subjek !== "PI / PM" && !subjek.includes("TSMK") && subjek !== "PKA");
+                   let bolehPecahSokongTeras = (!isTerasSubjek && waktuAsalTugas < 9 && !subjek.includes("PJ") && subjek !== "PI / PM" && (!subjek.includes("TSMK") || (isTSMKDalam && hariTasmikPilihan.length >= 2)) && subjek !== "PKA");
 
-                  let senaraiHariKosongSub = hariHari.filter(h =>
+                   const asasHariSubjek = isTSMKDalam ? hariTasmikPilihan : hariHari;
+                   let senaraiHariKosongSub = asasHariSubjek.filter(h =>
                        !f2_jadualSediaAda[kelas][h].slice(0, getLimit(kelas, h)).some(st => st && st.subjek === subjek)
                    );
                    let hariKosongSub = senaraiHariKosongSub.length;
@@ -13465,7 +13670,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        if (jadualGagal) break;
                        let chunkSize = chunks[idxChunk];
                        let placed = false;
-                       let senaraiHariAsal = subjek.includes("PJ") ? [...hariPJPilihan] : [...hariHari];
+                       let senaraiHariAsal = subjek.includes("PJ") ? [...hariPJPilihan] : (isTSMKDalam ? [...hariTasmikPilihan] : [...hariHari]);
                        let cubaHari = [];
 
                        if (subjek.includes("PJ")) {
@@ -13675,7 +13880,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            if (!padangOk) continue;
                                        }
 
-                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && subjek !== "TSMK") continue;
+                                      if (isTSMKDalam && (!hariTasmikBoleh[hariAktif] || (s + chunkSize - 1) >= (hadSlotSemasa - 1))) continue;
+                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && (tasmikDalamJadual || subjek !== "TSMK")) continue;
                                        if (hariAdaRehat[hariAktif] && s <= (rehatIndex - 1) && (s + chunkSize - 1) >= rehatIndex) continue;
                                        if (isTeras && ruangHujungEfektif > 0 && (s + chunkSize - 1) >= (hadSlotSemasa - ruangHujungEfektif)) continue;
 
@@ -13716,13 +13922,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    if (existCount > 0) continue;
 
                                    if (subjek.includes("PJ") && !hariPJBoleh[hariAktif]) continue;
+                                   if (isTSMKDalam && !hariTasmikBoleh[hariAktif]) continue;
 
                                    let foundIndex = -1;
                                    let skorTerbaik = 9999;
 
                                    for (let s = startMasa; s <= limitMasa - chunkSize; s++) {
                                        if (s < 0) continue;
-                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && subjek !== "TSMK") continue;
+                                       if (isTSMKDalam && (s + chunkSize - 1) >= (hadSlotSemasa - 1)) continue;
+                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && (tasmikDalamJadual || subjek !== "TSMK")) continue;
                                        if (hariAdaRehat[hariAktif] && s <= (rehatIndex - 1) && (s + chunkSize - 1) >= rehatIndex) continue;
 
                                        if (ruangHujungEfektif > 0 && (s + chunkSize - 1) >= (hadSlotSemasa - ruangHujungEfektif)) continue;
@@ -13802,31 +14010,32 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                if (!placed) placed = cubaSumbat(0, limitPetang, false, false, 1); 
                                if (!placed) placed = cubaSumbat(0, limitPetang, false, false, -1); 
                            }
-                       } else if (kasta === 2) {
-                           // Kasta 2 (SEJ, RBT, BIB, AM): Utamakan menutup zon ganjil dahulu bagi 1-masa tanpa memecahkan pasangan genap petang
+                     } else if (kasta === 2) {
+                           // Kasta 2 (SEJ, RBT, BIB, AM & TSMK Dalam Jadual): Utamakan menutup zon ganjil bagi 1-masa & elak waktu terakhir sekolah bagi TSMK
                            if (chunkSize === 1) {
-                               placed = cubaSumbat(0, limitPetang, false, false, 0, true);
-                               if (!placed) placed = cubaSumbat(0, limitPetang, false, true, 0, true);
-                               if (!placed) placed = cubaSumbat(0, limitPetang, false, false, 0, false);
-                               if (!placed) placed = cubaSumbat(0, limitPetang, false, true, 0, false);
-                               if (!placed && hadSemasa === 4) placed = cubaSumbat(0, limitPetang, true, true, 0, false);
+                               placed = cubaSumbat(0, limitPetang, false, false, isTSMKDalam ? 1 : 0, true);
+                               if (!placed && !isTSMKDalam) placed = cubaSumbat(0, limitPetang, false, true, 0, true);
+                               if (!placed) placed = cubaSumbat(0, limitPetang, false, false, isTSMKDalam ? 1 : 0, false);
+                               if (!placed && !isTSMKDalam) placed = cubaSumbat(0, limitPetang, false, true, 0, false);
+                               if (!placed && hadSemasa === 4) placed = cubaSumbat(0, limitPetang, true, !isTSMKDalam, isTSMKDalam ? 1 : 0, false);
                            } else {
                                placed = cubaSumbat(0, rehatIndex, false, false, 2);
                                if (!placed) placed = cubaSumbat(rehatIndex, limitPetang, false, false, 2);
                                if (!placed) placed = cubaSumbat(0, limitPetang, false, false, 1);
-                               if (!placed) placed = cubaSumbat(0, limitPetang, false, true, 0);
-                               if (!placed) placed = cubaSumbat(0, limitPetang, true, true, 0);
-                               // Jika blok 2-masa Bukan Teras tersekat, uji pecahan 1+1 menutup zon ganjil; kekalkan saiz 2 jika belum berjaya supaya Smart Swap cuba dahulu
+                               if (!placed && !isTSMKDalam) placed = cubaSumbat(0, limitPetang, false, true, 0);
+                               if (!placed) placed = cubaSumbat(0, limitPetang, true, !isTSMKDalam, isTSMKDalam ? 1 : 0);
+                               // Jika blok 2-masa Bukan Teras / TSMK (>=2 hari dipilih) tersekat, uji pecahan 1+1 menutup zon ganjil
                                if (!placed && chunkSize === 2 && bolehPecahSokongTeras) {
-                                   let hariKosongKini = hariHari.filter(h =>
+                                   const hariSemakKini = isTSMKDalam ? hariTasmikPilihan : hariHari;
+                                   let hariKosongKini = hariSemakKini.filter(h =>
                                        !f2_jadualSediaAda[kelas][h].slice(0, getLimit(kelas, h)).some(st => st && st.subjek === subjek)
                                    ).length;
                                    if ((chunks.length - idxChunk) + 1 <= hariKosongKini) {
                                        chunkSize = 1;
-                                       placed = cubaSumbat(0, limitPetang, false, false, 0, true);
-                                       if (!placed) placed = cubaSumbat(0, limitPetang, false, true, 0, true);
-                                       if (!placed) placed = cubaSumbat(0, limitPetang, false, false, 0, false);
-                                       if (!placed && hadSemasa === 4) placed = cubaSumbat(0, limitPetang, true, true, 0, false);
+                                       placed = cubaSumbat(0, limitPetang, false, false, isTSMKDalam ? 1 : 0, true);
+                                       if (!placed && !isTSMKDalam) placed = cubaSumbat(0, limitPetang, false, true, 0, true);
+                                       if (!placed) placed = cubaSumbat(0, limitPetang, false, false, isTSMKDalam ? 1 : 0, false);
+                                       if (!placed && hadSemasa === 4) placed = cubaSumbat(0, limitPetang, true, !isTSMKDalam, isTSMKDalam ? 1 : 0, false);
                                        if (placed) chunks.splice(idxChunk, 1, 1, 1);
                                        else chunkSize = 2;
                                    }
@@ -13862,16 +14071,18 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        }
 
                     if (!placed) {
+                           // Kekalkan semuaHari kepada 5 hari penuh supaya subjek mangsa bebas berpindah hari, manakala TSMK dikunci pada hariTasmikBoleh & bukan waktu akhir
                            let isTeras = (subjek.includes("BM") || subjek.includes("BI") || subjek.includes("MT") || subjek.includes("SN"));
                            let isPJ = subjek.includes("PJ");
                            let semuaHari = [...hariHari];
                            let maxDibenarkanKita = (waktuAsalTugas >= 11) ? 3 : 2;
 
-                           // Pada Lapisan 2 (hadSemasa === 4), jika pertukaran biasa gagal, buka Pusingan Darurat Waktu Akhir (benarkanHujung = true)
-                           for (let benarkanHujung of (hadSemasa === 4 ? [false, true] : [false])) {
+                           // Pada Lapisan 2 (hadSemasa === 4), jika pertukaran biasa gagal, buka Pusingan Darurat Waktu Akhir (dikecualikan untuk PJ & TSMK Dalam Jadual)
+                           const senaraiCubaanHujung = isTSMKDalam ? [false] : (hadSemasa === 4 ? [false, true] : [false]);
+                           for (let benarkanHujung of senaraiCubaanHujung) {
                            if (placed || jadualGagal) break;
 
-                           if (benarkanHujung && !isPJ) {
+                           if (benarkanHujung && !isPJ && !isTSMKDalam) {
                                placed = cubaSumbat(0, limitPetang, true, false, 0, false, 3);
                                if (!placed) placed = cubaSumbat(0, limitPetang, true, false, 0, false, 4);
                                if (placed) break;
@@ -14217,8 +14428,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                (s + 1 < maxCari && slotsCari[s + 1] && slotsCari[s + 1].subjek === subjek && !(hariAdaRehat[hariCari] && s + 1 === rehatIndex));
                                            if (!bersebelahanZon) continue;
                                        }
-                                       if (hariAdaRehat[hariCari] && s <= (rehatIndex - 1) && (s + saizBlok - 1) >= rehatIndex) continue;
+                                      if (hariAdaRehat[hariCari] && s <= (rehatIndex - 1) && (s + saizBlok - 1) >= rehatIndex) continue;
                                        if (isPJ && (s + saizBlok - 1) >= rehatIndex) continue;
+                                       if (isTSMKDalam && (!hariTasmikBoleh[hariCari] || (s + saizBlok - 1) >= (maxCari - 1))) continue;
                                        if (isTeras && !benarkanHujung && maxCari > (rehatIndex + 1) && (s + saizBlok - 1) >= (maxCari - 1)) continue;
 
                                        let petakKosongSah = true;
@@ -14255,6 +14467,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                for (let h = 0; h < cubaHari.length; h++) {
                                    let hariCari = cubaHari[h];
                                    if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                   if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                    let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                    let maxCari = getLimit(kelas, hariCari);
                                    if (slotsCari.slice(0, maxCari).some(st => st && st.subjek === subjek)) continue;
@@ -14262,6 +14475,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    for (let sCari = 0; sCari <= maxCari - saizBlok; sCari++) {
                                        if (hariAdaRehat[hariCari] && sCari <= (rehatIndex - 1) && (sCari + saizBlok - 1) >= rehatIndex) continue;
                                        if (isPJ && (sCari + saizBlok - 1) >= rehatIndex) continue;
+                                       if (isTSMKDalam && (sCari + saizBlok - 1) >= (maxCari - 1)) continue;
                                        if (isTeras && !benarkanHujung && maxCari > (rehatIndex + 1) && (sCari + saizBlok - 1) >= (maxCari - 1)) continue;
 
                                        let kitaBebas = true;
@@ -14286,7 +14500,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        let mTeras = ["BM", "BI", "MT", "SN"].includes(mAwal.subjek);
                                        let mPJ = mAwal.subjek.includes('PJ');
 
-                                       for (let hEmpty = 0; hEmpty < 5; hEmpty++) {
+                                       for (let hEmpty = 0; hEmpty < semuaHari.length; hEmpty++) {
                                            let hariEmpty = semuaHari[hEmpty];
                                            if (mPJ && (!hariPJBoleh[hariEmpty] || (hariEmpty !== hariCari && !bolehAlihPJDariHari(kelas, hariCari)))) continue;
                                            let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
@@ -14381,7 +14595,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            let mTeras1 = ["BM", "BI", "MT", "SN"].includes(m1.subjek);
                                            if (slotsCari.slice(0, maxCari).filter(st => st && st.subjek === m1.subjek).length !== 1) continue;
 
-                                           for (let hEmpty = 0; hEmpty < 5 && !placed; hEmpty++) {
+                                           for (let hEmpty = 0; hEmpty < semuaHari.length && !placed; hEmpty++) {
                                                let hariEmpty = semuaHari[hEmpty];
                                                let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                                let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14419,7 +14633,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        if (slotsCari.slice(0, maxCari).filter(st => st && st.subjek === mSub).length !== 2) continue;
                                        let mTeras = ["BM", "BI", "MT", "SN"].includes(mSub);
 
-                                       for (let hEmpty = 0; hEmpty < 5 && !placed; hEmpty++) {
+                                       for (let hEmpty = 0; hEmpty < semuaHari.length && !placed; hEmpty++) {
                                            let hariEmpty = semuaHari[hEmpty];
                                            let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                            let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14457,9 +14671,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                           // ENJIN PERTUKARAN BLOK 2-MASA (Geseran PJ Pagi Terkawal, PI/PM Tidak Dipecah & Rantaian 2-Langkah)
                            if (chunkSize === 2) {
                                // Teknik 0: Geser blok 2-masa (termasuk PJ pagi terkawal) di antara 2 petak kosong terpisah [null, m1, m2, null]
-                               for (let hCari = 0; hCari < cubaHari.length && !placed; hCari++) {
+                             for (let hCari = 0; hCari < cubaHari.length && !placed; hCari++) {
                                    let hariCari = cubaHari[hCari];
                                    if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                   if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                    let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                    let maxCari = getLimit(kelas, hariCari);
                                    if (slotsCari.slice(0, maxCari).some(st => st && st.subjek === subjek)) continue;
@@ -14477,7 +14692,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        // Geser Kiri: [m1, m2] ke [idxM-1, idxM], kita masuk ke [idxM+1, idxM+2]
                                        let mPJSahKiri = !mPJ || adalahTapakPJSah(kelas, hariCari, idxM - 1, 2, true);
                                        let pjSahKanan = !isPJ || adalahTapakPJSah(kelas, hariCari, idxM + 1, 2, true);
-                                       if (mPJSahKiri && pjSahKanan && !(isTeras && !benarkanHujung && maxCari > (rehatIndex + 1) && (idxM + 2) >= (maxCari - 1))) {
+                                       if (mPJSahKiri && pjSahKanan && !(isTSMKDalam && (idxM + 2) >= (maxCari - 1)) && !(isTeras && !benarkanHujung && maxCari > (rehatIndex + 1) && (idxM + 2) >= (maxCari - 1))) {
                                            if (isTeacherFree(m1.kodGuru, hariCari, idxM - 1, kelas) && isTeacherFree(namaGuru, hariCari, idxM + 1, kelas) && isTeacherFree(namaGuru, hariCari, idxM + 2, kelas)) {
                                                slotsCari[idxM - 1] = m1; slotsCari[idxM] = m2;
                                                slotsCari[idxM + 1] = { subjek: subjek, kodGuru: namaGuru, warna: warna };
@@ -14508,10 +14723,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    }
                                }
 
-                              // Teknik 0B: Susun semula blok dalam hari yang sama (cth: [PMZ, BM, BM, null, null] pada Jumaat 5-slot / 6-slot)
+// Teknik 0B: Susun semula blok dalam hari yang sama (cth: [PMZ, BM, BM, null, null] pada Jumaat 5-slot / 6-slot)
                                for (let hCari = 0; hCari < cubaHari.length && !placed; hCari++) {
                                    let hariCari = cubaHari[hCari];
                                    if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                   if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                    let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                    let maxCari = getLimit(kelas, hariCari);
                                    if (slotsCari.slice(0, maxCari).some(st => st && st.subjek === subjek)) continue;
@@ -14519,6 +14735,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
                                    for (let sCari = 0; sCari <= maxCari - 2 && !placed; sCari++) {
                                        if (hariAdaRehat[hariCari] && sCari <= (rehatIndex - 1) && (sCari + 1) >= rehatIndex) continue;
+                                       if (isTSMKDalam && (sCari + 1) >= (maxCari - 1)) continue;
                                        if (isTeras && !benarkanHujung && !adalahHariBebasHujungTeras(kelas, hariCari) && (sCari + 1) >= (maxCari - 1)) continue;
                                        if (isPJ && !adalahTapakPJSah(kelas, hariCari, sCari, 2, true)) continue;
                                        if (!isTeacherFree(namaGuru, hariCari, sCari, kelas) || !isTeacherFree(namaGuru, hariCari, sCari + 1, kelas)) continue;
@@ -14586,7 +14803,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                }
 
                                // Teknik 1: Alihkan Blok 2-Masa Sedia Ada [m1, m2] (termasuk PJ pagi terkawal) ke 2 Petak Kosong [sEmpty, sEmpty+1]
-                               for (let hEmpty = 0; hEmpty < 5 && !placed; hEmpty++) {
+                               for (let hEmpty = 0; hEmpty < semuaHari.length && !placed; hEmpty++) {
                                    let hariEmpty = semuaHari[hEmpty];
                                    let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                    let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14595,9 +14812,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        if (hariAdaRehat[hariEmpty] && sEmpty <= (rehatIndex - 1) && (sEmpty + 1) >= rehatIndex) continue;
                                        if (slotsEmpty[sEmpty] !== null || slotsEmpty[sEmpty + 1] !== null) continue;
 
-                                       for (let hCari = 0; hCari < 5 && !placed; hCari++) {
+                                       for (let hCari = 0; hCari < semuaHari.length && !placed; hCari++) {
                                            let hariCari = semuaHari[hCari];
                                            if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                           if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                            let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                            let maxCari = getLimit(kelas, hariCari);
 
@@ -14607,6 +14825,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            for (let sCari = 0; sCari <= maxCari - 2 && !placed; sCari++) {
                                                if (hariCari === hariEmpty && Math.abs(sCari - sEmpty) < 2) continue;
                                                if (hariAdaRehat[hariCari] && sCari <= (rehatIndex - 1) && (sCari + 1) >= rehatIndex) continue;
+                                               if (isTSMKDalam && (sCari + 1) >= (maxCari - 1)) continue;
                                                if (isTeras && !benarkanHujung && !adalahHariBebasHujungTeras(kelas, hariCari) && (sCari + 1) >= (maxCari - 1)) continue;
                                                if (isPJ && !adalahTapakPJSah(kelas, hariCari, sCari, 2, true)) continue;
                                                if (!isTeacherFree(namaGuru, hariCari, sCari, kelas) || !isTeacherFree(namaGuru, hariCari, sCari + 1, kelas)) continue;
@@ -14646,7 +14865,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                }
 
                                // Teknik 1B: Rantaian 2-Langkah (kita -> [m1,m2] (cth: PJ pagi) -> [p1,p2] (pagi) -> [sEmpty,sEmpty+1] (petang/hari lain))
-                               for (let hEmpty = 0; hEmpty < 5 && !placed; hEmpty++) {
+                               for (let hEmpty = 0; hEmpty < semuaHari.length && !placed; hEmpty++) {
                                    let hariEmpty = semuaHari[hEmpty];
                                    let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                    let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14658,6 +14877,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        for (let hCari = 0; hCari < cubaHari.length && !placed; hCari++) {
                                            let hariCari = cubaHari[hCari];
                                            if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                           if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                            let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                            let maxCari = getLimit(kelas, hariCari);
                                            if (slotsCari.slice(0, maxCari).some(st => st && st.subjek === subjek)) continue;
@@ -14665,6 +14885,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            for (let sCari = 0; sCari <= maxCari - 2 && !placed; sCari++) {
                                                if (hariCari === hariEmpty && Math.abs(sCari - sEmpty) < 2) continue;
                                                if (hariAdaRehat[hariCari] && sCari <= (rehatIndex - 1) && (sCari + 1) >= rehatIndex) continue;
+                                               if (isTSMKDalam && (sCari + 1) >= (maxCari - 1)) continue;
                                                if (isTeras && !benarkanHujung && maxCari > (rehatIndex + 1) && (sCari + 1) >= (maxCari - 1)) continue;
                                                if (isPJ && !adalahTapakPJSah(kelas, hariCari, sCari, 2, true)) continue;
                                                if (!isTeacherFree(namaGuru, hariCari, sCari, kelas) || !isTeacherFree(namaGuru, hariCari, sCari + 1, kelas)) continue;
@@ -14736,10 +14957,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    }
                                }
 
-                               // Teknik 2 (1-Kosong + 1-Alih): Alihkan 1 slot tunggal (Tanpa menyentuh PJ, PI/PM atau memecahkan blok >=2 masa Teras)
+                              // Teknik 2 (1-Kosong + 1-Alih): Alihkan 1 slot tunggal (Tanpa menyentuh PJ, PI/PM atau memecahkan blok >=2 masa Teras)
                                for (let hCari = 0; hCari < cubaHari.length && !placed; hCari++) {
                                    let hariCari = cubaHari[hCari];
                                    if (isPJ && !hariPJBoleh[hariCari]) continue;
+                                   if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                    let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                    let maxCari = getLimit(kelas, hariCari);
                                    let existKitaCari = slotsCari.slice(0, maxCari).filter(st => st && st.subjek === subjek).length;
@@ -14747,6 +14969,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
                                    for (let s = 0; s <= maxCari - 2 && !placed; s++) {
                                        if (hariAdaRehat[hariCari] && s <= (rehatIndex - 1) && (s + 1) >= rehatIndex) continue;
+                                       if (isTSMKDalam && (s + 1) >= (maxCari - 1)) continue;
                                        if (isTeras && !benarkanHujung && (s + 1) >= (maxCari - 1)) continue;
                                        if (isPJ && ((s + 1) >= rehatIndex || !isPadangMuat(hariCari, s, kelas) || !isPadangMuat(hariCari, s + 1, kelas))) continue;
                                        if (!isTeacherFree(namaGuru, hariCari, s, kelas) || !isTeacherFree(namaGuru, hariCari, s + 1, kelas)) continue;
@@ -14768,7 +14991,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            if (bilMangsaHariCari >= 2 && !isTeras && !benarkanHujung) continue;
                                        }
 
-                                       for (let hEmpty = 0; hEmpty < 5 && !placed; hEmpty++) {
+                                       for (let hEmpty = 0; hEmpty < semuaHari.length && !placed; hEmpty++) {
                                            let hariEmpty = semuaHari[hEmpty];
                                            let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                            let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14811,11 +15034,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    placed = cubaLetakDenganGeseranSilang(2);
                                }
 
-                               // Tunggu sehingga pusingan darurat (hadSemasa === 4 & benarkanHujung === true) selesai sebelum membenarkan pecahan 1+1 Bukan Teras
-                               if (!placed && !benarkanHujung) {
+                              // Tunggu sehingga pusingan darurat (hadSemasa === 4) selesai sebelum membenarkan pecahan 1+1 Bukan Teras / TSMK (>=2 hari)
+                               if (!placed && (hadSemasa < 4 || (!benarkanHujung && !isTSMKDalam))) {
                                    continue;
                                }
-                               if (!placed && (isTeras || isPJ || subjek === 'PI / PM' || waktuAsalTugas >= 9)) {
+                               if (!placed && (isTeras || isPJ || subjek === 'PI / PM' || waktuAsalTugas >= 9 || (isTSMKDalam && hariTasmikPilihan.length < 2))) {
                                    continue;
                                }
                            }
@@ -14849,6 +15072,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                    let hadSlotSemasa = getLimit(kelas, hariAktif);
                                                    let s = hadSlotSemasa - 1 - offset;
                                                    if (s < 0 || slots[s] !== null) continue;
+                                                   if (isTSMKDalam && (!hariTasmikBoleh[hariAktif] || s >= (hadSlotSemasa - 1))) continue;
 
                                                    let existCount = slots.slice(0, hadSlotSemasa).filter(st => st && st.subjek === subjek).length;
                                                    if (existCount >= 2) continue;
@@ -14908,7 +15132,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                        let berjayaSwap = false;
                                        let isSubjekPengisi = (subjek.includes("PSV") || subjek.includes("PMZ") || subjek.includes("PK") || subjek.includes("PM") || subjek.includes("PI"));
                                        
-                                       for (let hEmpty = 0; hEmpty < 5; hEmpty++) {
+                                    for (let hEmpty = 0; hEmpty < semuaHari.length; hEmpty++) {
                                            let hariEmpty = semuaHari[hEmpty];
                                            let slotsEmpty = f2_jadualSediaAda[kelas][hariEmpty];
                                            let maxEmpty = getLimit(kelas, hariEmpty);
@@ -14916,8 +15140,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            for (let sEmpty = maxEmpty - 1; sEmpty >= 0; sEmpty--) {
                                                if (slotsEmpty[sEmpty] === null) {
                                                    // A. Pertukaran 1-ke-1 (Tanpa Mengusik PJ, Tanpa Memecah PI/PM & Tanpa Memisahkan Subjek Sehari)
-                                                   for (let hCari = 0; hCari < 5; hCari++) {
+                                                   for (let hCari = 0; hCari < semuaHari.length; hCari++) {
                                                        let hariCari = semuaHari[hCari];
+                                                       if (isTSMKDalam && !hariTasmikBoleh[hariCari]) continue;
                                                        let slotsCari = f2_jadualSediaAda[kelas][hariCari];
                                                        let maxCari = getLimit(kelas, hariCari);
 
@@ -14926,6 +15151,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                        
                                                        for (let sCari = 0; sCari < maxCari; sCari++) {
                                                            if (hariCari === hariEmpty && sCari === sEmpty) continue;
+                                                           if (isTSMKDalam && sCari >= (maxCari - 1)) continue;
                                                            let mangsa = slotsCari[sCari];
                                                            if (mangsa !== null && !mangsa.kunciPKA && mangsa.subjek !== 'PERHIMPUNAN' && !mangsa.subjek.includes('TSMK')) {
                                                                if (mangsa.subjek === subjek || mangsa.subjek.includes("PJ") || mangsa.subjek === 'PI / PM') continue;
@@ -14980,8 +15206,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                        if (berjayaSwap) break;
                                                    }
 
-                                                   // B. Anjakan Blok 2-Masa (Teras / Bukan Teras / PI-PM, TANPA Mengusik PJ) Bersebelahan Petak Kosong Pada Hari Sama
-                                                   if (!berjayaSwap) {
+                                                 // B. Anjakan Blok 2-Masa (Teras / Bukan Teras / PI-PM, TANPA Mengusik PJ) Bersebelahan Petak Kosong Pada Hari Sama
+                                                   if (!berjayaSwap && (!isTSMKDalam || hariTasmikBoleh[hariEmpty])) {
                                                        let currKita = slotsEmpty.slice(0, maxEmpty).filter(s => s && s.subjek === subjek).length;
                                                        let kitaBolehMasuk = (isTeras || isPJ || subjek === 'PI / PM') ? (currKita === 0) : (currKita < 2);
                                                        // Kes 1: [m1, m2] berada di [sEmpty - 2, sEmpty - 1] -> geser ke [sEmpty - 1, sEmpty], buka ruang di sEmpty - 2
@@ -14994,7 +15220,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                                let bilMSehari = slotsEmpty.slice(0, maxEmpty).filter(s => s && s.subjek === m1.subjek).length;
                                                                let mTeras = (m1.subjek.includes("BM") || m1.subjek.includes("BI") || m1.subjek.includes("MT") || m1.subjek.includes("SN"));
                                                                let pjBaruSah = !isPJ || (hariPJBoleh[hariEmpty] && sTarget < rehatIndex && isPadangMuat(hariEmpty, sTarget, kelas));
-                                                               if (bilMSehari === 2 && !(mTeras && !benarkanHujung && sEmpty >= maxEmpty - 1) && !(isTeras && !benarkanHujung && sTarget >= maxEmpty - 1) && pjBaruSah) {
+                                                               if (bilMSehari === 2 && !(mTeras && !benarkanHujung && sEmpty >= maxEmpty - 1) && !(isTeras && !benarkanHujung && sTarget >= maxEmpty - 1) && !(isTSMKDalam && sTarget >= maxEmpty - 1) && pjBaruSah) {
                                                                    if (isTeacherFree(m1.kodGuru, hariEmpty, sEmpty, kelas) && isTeacherFree(namaGuru, hariEmpty, sTarget, kelas)) {
                                                                        slotsEmpty[sEmpty] = m2;
                                                                        slotsEmpty[sTarget] = { subjek: subjek, kodGuru: namaGuru, warna: warna, wajibTunggalPKA: isTeras, blokTunggalPJ: isPJ };
@@ -15017,7 +15243,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                            if (m1 && m2 && !m1.kunciPKA && !m2.kunciPKA && m1.subjek === m2.subjek && m1.subjek !== 'PERHIMPUNAN' && !m1.subjek.includes('TSMK') && !m1.subjek.includes('PJ') && m1.subjek !== subjek && !lintasRehat) {
                                                                let bilMSehari = slotsEmpty.slice(0, maxEmpty).filter(s => s && s.subjek === m1.subjek).length;
                                                                let pjBaruSah = !isPJ || (hariPJBoleh[hariEmpty] && sTarget < rehatIndex && isPadangMuat(hariEmpty, sTarget, kelas));
-                                                               if (bilMSehari === 2 && !(isTeras && !benarkanHujung && sTarget >= maxEmpty - 1) && pjBaruSah) {
+                                                               if (bilMSehari === 2 && !(isTeras && !benarkanHujung && sTarget >= maxEmpty - 1) && !(isTSMKDalam && sTarget >= maxEmpty - 1) && pjBaruSah) {
                                                                    if (isTeacherFree(m1.kodGuru, hariEmpty, sEmpty, kelas) && isTeacherFree(namaGuru, hariEmpty, sTarget, kelas)) {
                                                                        slotsEmpty[sEmpty] = m1;
                                                                        slotsEmpty[sTarget] = { subjek: subjek, kodGuru: namaGuru, warna: warna, wajibTunggalPKA: isTeras, blokTunggalPJ: isPJ };
@@ -15335,13 +15561,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        }
                    });
 
-                   // 5B. Pengesahan Subjek Bukan Teras, AM & PI/PM (Sokong >=11m Bersepadu, Anti-Terpisah Sehari & Darurat PKA)
-                   tugasSelepasGabung.filter(t => t.kelas === kSemak && !["BM", "BI", "MT", "SN", "PKA", "TSMK"].includes(t.subjek) && !t.subjek.includes("PJ")).forEach(tLain => {
+                  // 5B. Pengesahan Subjek Bukan Teras, TSMK (Dalam Jadual), AM & PI/PM (Anti-Terpisah Sehari, Patuh Hari Tasmik & Bebas Waktu Akhir)
+                   tugasSelepasGabung.filter(t => t.kelas === kSemak && !["BM", "BI", "MT", "SN", "PKA"].includes(t.subjek) && (tasmikDalamJadual || t.subjek !== "TSMK") && !t.subjek.includes("PJ")).forEach(tLain => {
                        let bilHariSatuLain = 0;
                        let bilSatuTapakPKALain = 0;
+                       let jumSlotLainTerisi = 0;
                        let wAsalLain = Math.round(parseFloat(tLain.waktu) || 0);
                        let hadSehariLain = (wAsalLain >= 11) ? 3 : 2;
                        let gagalLain = false;
+                       const isTSMKSemak = (tasmikDalamJadual && tLain.subjek === "TSMK");
 
                        hariHari.forEach(hSemak => {
                            let slotsH = f2_jadualSediaAda[kSemak][hSemak];
@@ -15351,6 +15579,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                if (slotsH[idx] && slotsH[idx].subjek === tLain.subjek) idxLain.push(idx);
                            }
                            if (idxLain.length > 0) {
+                               jumSlotLainTerisi += idxLain.length;
+                               if (isTSMKSemak) {
+                                   if (!hariTasmikBoleh[hSemak]) gagalLain = true;
+                                   if (idxLain.some(idx => idx >= limitH - 1)) gagalLain = true;
+                               }
                                for (let m = 1; m < idxLain.length; m++) {
                                    if (idxLain[m] !== idxLain[m - 1] + 1) gagalLain = true;
                                    if (hariAdaRehat[hSemak] && idxLain[m - 1] < rehatIndex && idxLain[m] >= rehatIndex) gagalLain = true;
@@ -15364,6 +15597,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                }
                            }
                        });
+                       if (isTSMKSemak && jumSlotLainTerisi !== wAsalLain) gagalLain = true;
                        if (tLain.subjek === 'PI / PM') {
                            let hadSatuPIPM = bilSatuTapakPKALain > 0 ? (bilSatuTapakPKALain + (bilSatuTapakPKALain % 2)) : 0;
                            let hadSatuPIPMGanjil = bilSatuTapakPKALain > 0
