@@ -809,7 +809,7 @@
      </div>
     </section>
 
-    <!-- TAB 4: Tetapan Jadual Induk (Fasa 1) -->
+   <!-- TAB 4: Tetapan Jadual Induk (Fasa 1) -->
     <section id="tab4" class="p-4 md:p-6 fade-in hidden max-w-7xl mx-auto">
      <div class="glass-card rounded-2xl p-5 md:p-8 mb-6 border-t-4 border-blue-500 shadow-xl">
       <h2 class="text-xl md:text-2xl font-black text-blue-900 mb-2 flex items-center gap-3"><i class="fa-solid fa-cogs text-blue-500"></i> FASA 1: Tetapan Asas Jadual</h2>
@@ -817,6 +817,53 @@
       
       <!-- STRUKTUR BAHARU: 3 TINGKAT MODULAR -->
       <div class="flex flex-col gap-6">
+
+       <!-- KOD BAHARU: KADBOARD PEMILIHAN HARI PERSEKOLAHAN (KUMPULAN A & KUMPULAN B) -->
+       <div class="bg-gradient-to-r from-indigo-50/90 via-blue-50/90 to-emerald-50/90 p-4 rounded-2xl border border-indigo-200 shadow-sm">
+           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/80 pb-2.5 mb-3">
+               <div>
+                   <h3 class="text-xs md:text-sm font-black text-indigo-950 uppercase tracking-widest flex items-center gap-2">
+                       <i class="fa-solid fa-calendar-week text-indigo-600"></i> Kadboard Pemilihan Hari Persekolahan
+                   </h3>
+                   <p class="text-[10px] font-bold text-gray-600 mt-0.5">Pilih kumpulan negeri untuk menyelaraskan hari persekolahan di Fasa 1, Penjanaan Jadual Fasa 2, Guru Ganti &amp; TV Live.</p>
+               </div>
+               <span id="badge-kumpulan-hari-aktif" class="text-[9.5px] font-black bg-indigo-600 text-white px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                   Kumpulan B Aktif: Isnin – Jumaat
+               </span>
+           </div>
+           <input type="hidden" id="tetapan-kumpulan-hari" value="B">
+           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+               <!-- Pilihan Kumpulan A -->
+               <button type="button" id="btn-kumpulan-a" onclick="pilihKumpulanHari('A')" class="text-left p-3.5 rounded-xl border-2 border-gray-200 bg-white/80 hover:border-amber-400 transition-all flex items-start justify-between gap-3 cursor-pointer">
+                   <div class="space-y-1">
+                       <div class="flex items-center gap-2">
+                           <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">Kumpulan A</span>
+                           <span class="text-xs font-black text-gray-900">Ahad hingga Khamis</span>
+                       </div>
+                       <p class="text-[10.5px] font-bold text-gray-600 leading-snug">Negeri Kedah, Kelantan &amp; Terengganu.</p>
+                       <p class="text-[9.5px] font-extrabold text-amber-700"><i class="fa-solid fa-moon mr-1"></i>Cuti Hujung Minggu: Jumaat &amp; Sabtu</p>
+                   </div>
+                   <span id="ikon-pilih-kump-a" class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-transparent shrink-0 mt-0.5">
+                       <i class="fa-solid fa-check text-[10px]"></i>
+                   </span>
+               </button>
+
+               <!-- Pilihan Kumpulan B -->
+               <button type="button" id="btn-kumpulan-b" onclick="pilihKumpulanHari('B')" class="text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-white ring-2 ring-indigo-200 shadow-md transition-all flex items-start justify-between gap-3 cursor-pointer">
+                   <div class="space-y-1">
+                       <div class="flex items-center gap-2">
+                           <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Kumpulan B</span>
+                           <span class="text-xs font-black text-indigo-950">Isnin hingga Jumaat</span>
+                       </div>
+                       <p class="text-[10.5px] font-bold text-gray-600 leading-snug">Semua negeri kecuali negeri Kumpulan A.</p>
+                       <p class="text-[9.5px] font-extrabold text-indigo-700"><i class="fa-solid fa-sun mr-1"></i>Cuti Hujung Minggu: Sabtu &amp; Ahad</p>
+                   </div>
+                   <span id="ikon-pilih-kump-b" class="w-6 h-6 rounded-full bg-indigo-600 border-2 border-indigo-600 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
+                       <i class="fa-solid fa-check text-[10px]"></i>
+                   </span>
+               </button>
+           </div>
+       </div>
        
      <!-- TINGKAT 1: TETAPAN ASAS (PERHIMPUNAN/TASMIK, PKA, TETAPAN KELAS MELINTANG, KAD PJ & REHAT) -->
        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -2037,7 +2084,189 @@
       }
     }
 
-   // KOD BAHARU: Menarik Data Fasa 1 dari Google Sheets (Dengan Pembetulan Format Masa)
+  // =========================================================================
+   // KOD BAHARU: ENJIN KONFIGURASI PEMILIHAN HARI (KUMPULAN A & KUMPULAN B)
+   // =========================================================================
+   window.kumpulanHariSekolah = 'B';
+
+   window.KONFIG_KUMPULAN_HARI = {
+       A: {
+           kod: 'A',
+           tajuk: 'Kumpulan A',
+           negeri: 'Kedah, Kelantan & Terengganu',
+           julatTeks: 'Ahad – Khamis',
+           julat4Hari: 'Ahad - Rabu',
+           hariAkhirNama: 'Khamis',
+           hariAkhirKey: 'KHAMIS',
+           hariCutiIndex: [5, 6], // Jumaat & Sabtu
+           mesejCuti: 'Sila pilih hari Ahad hingga Khamis sahaja (Kumpulan A)',
+           hari: [
+               { idx: 0, domPfx: 'isn', domCheck: 'isnin', key: 'AHAD', nama: 'Ahad', pendek: 'Aha', isAkhir: false },
+               { idx: 1, domPfx: 'sel', domCheck: 'selasa', key: 'ISNIN', nama: 'Isnin', pendek: 'Isn', isAkhir: false },
+               { idx: 2, domPfx: 'rab', domCheck: 'rabu', key: 'SELASA', nama: 'Selasa', pendek: 'Sel', isAkhir: false },
+               { idx: 3, domPfx: 'kha', domCheck: 'khamis', key: 'RABU', nama: 'Rabu', pendek: 'Rab', isAkhir: false },
+               { idx: 4, domPfx: 'jum', domCheck: 'jumaat', key: 'KHAMIS', nama: 'Khamis', pendek: 'Kha', isAkhir: true }
+           ]
+       },
+       B: {
+           kod: 'B',
+           tajuk: 'Kumpulan B',
+           negeri: 'Semua Negeri Kecuali Kumpulan A',
+           julatTeks: 'Isnin – Jumaat',
+           julat4Hari: 'Isnin - Khamis',
+           hariAkhirNama: 'Jumaat',
+           hariAkhirKey: 'JUMAAT',
+           hariCutiIndex: [0, 6], // Ahad & Sabtu
+           mesejCuti: 'Sila pilih hari Isnin hingga Jumaat sahaja (Kumpulan B)',
+           hari: [
+               { idx: 0, domPfx: 'isn', domCheck: 'isnin', key: 'ISNIN', nama: 'Isnin', pendek: 'Isn', isAkhir: false },
+               { idx: 1, domPfx: 'sel', domCheck: 'selasa', key: 'SELASA', nama: 'Selasa', pendek: 'Sel', isAkhir: false },
+               { idx: 2, domPfx: 'rab', domCheck: 'rabu', key: 'RABU', nama: 'Rabu', pendek: 'Rab', isAkhir: false },
+               { idx: 3, domPfx: 'kha', domCheck: 'khamis', key: 'KHAMIS', nama: 'Khamis', pendek: 'Kha', isAkhir: false },
+               { idx: 4, domPfx: 'jum', domCheck: 'jumaat', key: 'JUMAAT', nama: 'Jumaat', pendek: 'Jum', isAkhir: true }
+           ]
+       }
+   };
+
+   window.dapatkanKumpulanHari = function() {
+       const el = document.getElementById('tetapan-kumpulan-hari');
+       const val = el ? String(el.value || '').trim().toUpperCase() : window.kumpulanHariSekolah;
+       return val === 'A' ? 'A' : 'B';
+   };
+
+   window.dapatkanKonfigKumpulanHari = function(kumpPilihan) {
+       const kod = (String(kumpPilihan || window.dapatkanKumpulanHari()).trim().toUpperCase() === 'A') ? 'A' : 'B';
+       return window.KONFIG_KUMPULAN_HARI[kod];
+   };
+
+   window.dapatkanSenaraiHariAktif = function(kumpPilihan) {
+       return window.dapatkanKonfigKumpulanHari(kumpPilihan).hari.map(h => h.key);
+   };
+
+   window.dapatkanSlotIkutDomPfx = function(domPfx, kumpPilihan) {
+       const pfx = String(domPfx || '').trim().toLowerCase();
+       return window.dapatkanKonfigKumpulanHari(kumpPilihan).hari.find(h => h.domPfx === pfx) || null;
+   };
+
+   window.dapatkanSlotIkutNamaHari = function(namaHari, kumpPilihan) {
+       const sasaran = String(namaHari || '').trim().toUpperCase();
+       if (!sasaran) return null;
+       return window.dapatkanKonfigKumpulanHari(kumpPilihan).hari.find(h => h.key === sasaran || h.nama.toUpperCase() === sasaran) || null;
+   };
+
+   window.dapatkanSlotHariFleksibel = function(inputHari, kumpPilihan) {
+       const bersih = String(inputHari || '').trim();
+       if (!bersih) return null;
+       const kecil = bersih.toLowerCase();
+       if (['isn', 'sel', 'rab', 'kha', 'jum'].includes(kecil)) {
+           return window.dapatkanSlotIkutDomPfx(kecil, kumpPilihan);
+       }
+       return window.dapatkanSlotIkutNamaHari(bersih, kumpPilihan);
+   };
+
+   window.pilihKumpulanHari = function(kumpPilihan, senyap = false) {
+       const kodBaru = (String(kumpPilihan || '').trim().toUpperCase() === 'A') ? 'A' : 'B';
+       const kodLama = window.kumpulanHariSekolah || 'B';
+       const konfigBaru = window.KONFIG_KUMPULAN_HARI[kodBaru];
+
+       // Kenal pasti kedudukan indeks Hari Perhimpunan sebelum menukar senarai pilihan
+       const selPerh = document.getElementById('tetapan-perhimpunan');
+       let idxPerhSasaran = 2;
+       if (selPerh && selPerh.value) {
+           const slotSedia = window.dapatkanSlotIkutNamaHari(selPerh.value, kodLama) || window.dapatkanSlotIkutNamaHari(selPerh.value, kodBaru);
+           if (slotSedia) idxPerhSasaran = slotSedia.idx;
+       }
+
+       window.kumpulanHariSekolah = kodBaru;
+       window._kumpulanHariDiinit = true;
+       const inputHidden = document.getElementById('tetapan-kumpulan-hari');
+       if (inputHidden) inputHidden.value = kodBaru;
+
+       // 1. Kemas kini gaya visual Kadboard Pemilihan Hari (Kumpulan A vs Kumpulan B)
+       const btnA = document.getElementById('btn-kumpulan-a');
+       const btnB = document.getElementById('btn-kumpulan-b');
+       const ikonA = document.getElementById('ikon-pilih-kump-a');
+       const ikonB = document.getElementById('ikon-pilih-kump-b');
+       const badgeAktif = document.getElementById('badge-kumpulan-hari-aktif');
+
+       if (btnA && btnB && ikonA && ikonB) {
+           if (kodBaru === 'A') {
+               btnA.className = "text-left p-3.5 rounded-xl border-2 border-amber-500 bg-white ring-2 ring-amber-200 shadow-md transition-all flex items-start justify-between gap-3 cursor-pointer";
+               ikonA.className = "w-6 h-6 rounded-full bg-amber-500 border-2 border-amber-500 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm";
+               btnB.className = "text-left p-3.5 rounded-xl border-2 border-gray-200 bg-white/80 hover:border-indigo-400 transition-all flex items-start justify-between gap-3 cursor-pointer";
+               ikonB.className = "w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-transparent shrink-0 mt-0.5";
+           } else {
+               btnB.className = "text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-white ring-2 ring-indigo-200 shadow-md transition-all flex items-start justify-between gap-3 cursor-pointer";
+               ikonB.className = "w-6 h-6 rounded-full bg-indigo-600 border-2 border-indigo-600 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm";
+               btnA.className = "text-left p-3.5 rounded-xl border-2 border-gray-200 bg-white/80 hover:border-amber-400 transition-all flex items-start justify-between gap-3 cursor-pointer";
+               ikonA.className = "w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-transparent shrink-0 mt-0.5";
+           }
+       }
+       if (badgeAktif) {
+           badgeAktif.textContent = `${konfigBaru.tajuk} Aktif: ${konfigBaru.julatTeks}`;
+           badgeAktif.className = kodBaru === 'A'
+               ? "text-[9.5px] font-black bg-amber-500 text-white px-3 py-1 rounded-full uppercase tracking-wider shadow-sm"
+               : "text-[9.5px] font-black bg-indigo-600 text-white px-3 py-1 rounded-full uppercase tracking-wider shadow-sm";
+       }
+
+       // 2. Kemas kini pilihan dropdown Hari Perhimpunan
+       if (selPerh) {
+           const nilaiAsal = selPerh.value;
+           selPerh.innerHTML = konfigBaru.hari.map(h => `<option value="${h.key}">Hari ${h.nama}</option>`).join('');
+           if (senyap && konfigBaru.hari.some(h => h.key === nilaiAsal)) {
+               selPerh.value = nilaiAsal;
+           } else {
+               selPerh.value = konfigBaru.hari[idxPerhSasaran] ? konfigBaru.hari[idxPerhSasaran].key : konfigBaru.hari[0].key;
+           }
+       }
+
+       // 3. Kemas kini semua label checkbox hari (Tasmik, PKA, PJ & Rehat)
+       const tukarTeksCheckbox = (idInput, namaHari) => {
+           const cb = document.getElementById(idInput);
+           if (!cb || !cb.parentElement) return;
+           Array.from(cb.parentElement.childNodes).forEach(node => {
+               if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {
+                   node.textContent = ' ' + namaHari;
+               }
+           });
+       };
+
+       konfigBaru.hari.forEach(h => {
+           tukarTeksCheckbox(`tasmik-${h.domCheck}`, h.nama);
+           tukarTeksCheckbox(`pka-hari-${h.domCheck}`, h.nama);
+           tukarTeksCheckbox(`pj-${h.domCheck}`, h.nama);
+           tukarTeksCheckbox(`rehat-${h.domCheck}`, h.nama);
+
+           // 4. Kemas kini nama baris Hari pada Jadual Matriks (Tahun 1-3 & Tahun 4-6)
+           const inpT1 = document.getElementById(`waktu-${h.domPfx}-t1`);
+           if (inpT1 && inpT1.closest('tr') && inpT1.closest('tr').cells[0]) {
+               inpT1.closest('tr').cells[0].textContent = h.nama;
+           }
+           const inpT4 = document.getElementById(`waktu-${h.domPfx}-t4`);
+           if (inpT4 && inpT4.closest('tr') && inpT4.closest('tr').cells[0]) {
+               inpT4.closest('tr').cells[0].textContent = h.nama;
+           }
+       });
+
+       // 5. Kemas kini label julat hari pada kad Tetapan Waktu Rehat
+       const elRehatBiasa = document.getElementById('waktu-rehat-mula');
+       if (elRehatBiasa && elRehatBiasa.parentElement && elRehatBiasa.parentElement.previousElementSibling) {
+           elRehatBiasa.parentElement.previousElementSibling.textContent = konfigBaru.julat4Hari;
+       }
+       const elRehatAkhir = document.getElementById('waktu-rehat-jum-mula');
+       if (elRehatAkhir && elRehatAkhir.parentElement && elRehatAkhir.parentElement.previousElementSibling) {
+           elRehatAkhir.parentElement.previousElementSibling.textContent = konfigBaru.hariAkhirNama;
+       }
+
+       if (!senyap) {
+           if (typeof window.kawalHariPerhimpunanPKA === 'function') window.kawalHariPerhimpunanPKA(true);
+           if (typeof kemaskiniKapasitiLive === 'function') kemaskiniKapasitiLive();
+           if (typeof simpanLocalState === 'function') simpanLocalState();
+           showToast(`Pemilihan Hari ditukar kepada ${konfigBaru.tajuk} (${konfigBaru.julatTeks}). Tekan Simpan di bawah & Jana Semula di Fasa 2.`, 'success');
+       }
+   };
+
+   // KOD BAHARU: Menarik Data Fasa 1 dari Google Sheets (Dengan Pembetulan Format Masa & Sokongan Kumpulan Hari A/B)
    async function fetchFasa1Data(preResult = null) {
       try {
         const result = preResult || await tarikJsonGoogleSheet('readFasa1');
@@ -2062,10 +2291,25 @@
           if (data.fasa1_asas && data.fasa1_asas.length > 1) {
                 let kelasDariCloud = [];
                 let rehatPKACloud = 15;
+
+                // Tetapkan Kumpulan Hari terlebih dahulu supaya pilihan Perhimpunan & pemetaan slot tepat
+                let kumpCloud = 'B';
+                data.fasa1_asas.forEach(row => {
+                    if (row[0] === "Kumpulan_Hari" && row[1] === "Pilihan" && row[2]) {
+                        kumpCloud = String(row[2]).trim().toUpperCase() === 'A' ? 'A' : 'B';
+                    }
+                });
+                window.pilihKumpulanHari(kumpCloud, true);
+
+                const cariDomCheckHari = (namaItem) => {
+                    const slot = window.dapatkanSlotIkutNamaHari(namaItem, kumpCloud);
+                    return slot ? slot.domCheck : String(namaItem || '').toLowerCase();
+                };
+
                 data.fasa1_asas.forEach(row => {
                     let kat = row[0], item = row[1], val = row[2];
                     if (kat === "Perhimpunan") {
-                        if (item === "Hari") setVal('tetapan-perhimpunan', val);
+                        if (item === "Hari") setVal('tetapan-perhimpunan', String(val || '').trim().toUpperCase());
                         if (item === "Tamat") setVal('waktu-perhimpunan-tamat', val);
                     } else if (kat === "Rehat_Biasa") {
                         if (item === "Mula") setVal('waktu-rehat-mula', val);
@@ -2076,15 +2320,15 @@
                     } else if (kat === "Rehat_PKA") {
                         if (item === "Tempoh") rehatPKACloud = (parseInt(val, 10) === 30) ? 30 : 15;
                     } else if (kat === "Hari_Rehat") {
-                        setCheck('rehat-' + item.toLowerCase(), val);
+                        setCheck('rehat-' + cariDomCheckHari(item), val);
                     } else if (kat === "Tasmik_Hari") {
-                        setCheck('tasmik-' + item.toLowerCase(), val);
+                        setCheck('tasmik-' + cariDomCheckHari(item), val);
                     } else if (kat === "PJ_Hari") {
-                        setCheck('pj-' + item.toLowerCase(), val);
+                        setCheck('pj-' + cariDomCheckHari(item), val);
                     } else if (kat === "PKA_Tahun") {
                         setCheck('pka-' + item.toLowerCase(), val);
                     } else if (kat === "PKA_Hari") {
-                        setCheck('pka-hari-' + item.toLowerCase(), val);
+                        setCheck('pka-hari-' + cariDomCheckHari(item), val);
                     } else if (kat === "Had_Beban") {
                         if (item === "GB") { setVal('max-gb', val); hadBebanJawatan.gb = parseInt(val) || 7; }
                         if (item === "PK") { setVal('max-pk', val); hadBebanJawatan.pk = parseInt(val) || 12; }
@@ -2109,11 +2353,13 @@
             }
 
             if (data.fasa1_matriks && data.fasa1_matriks.length > 1) {
+                const konfigMatriks = window.dapatkanKonfigKumpulanHari();
                 data.fasa1_matriks.forEach((row, i) => {
                     if (i === 0) return; 
                     let hari = row[0];
                     let t1 = row[2], t2 = row[3], t3 = row[4], t4 = row[5], t5 = row[6], t6 = row[7];
-                    let pfx = hari === 'ISNIN' ? 'isn' : (hari === 'SELASA' ? 'sel' : (hari === 'RABU' ? 'rab' : (hari === 'KHAMIS' ? 'kha' : 'jum')));
+                    const slotM = window.dapatkanSlotIkutNamaHari(hari) || konfigMatriks.hari[i - 1];
+                    let pfx = slotM ? slotM.domPfx : 'jum';
                     setVal(`waktu-${pfx}-t1`, t1);
                     setVal(`waktu-${pfx}-t2`, t2);
                     setVal(`waktu-${pfx}-t3`, t3);
@@ -2337,25 +2583,32 @@
                 renderGridGuru();
             }
 
-            if (data.fasa2_jadual && data.fasa2_jadual.length > 1) {
+           if (data.fasa2_jadual && data.fasa2_jadual.length > 1) {
                 f2_jadualSediaAda = {};
                 f2_senaraiKelasUnik = [];
                 let kelasSet = new Set();
+                const senaraiHariMuat = (typeof window.dapatkanSenaraiHariAktif === 'function')
+                    ? window.dapatkanSenaraiHariAktif()
+                    : ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+
                 data.fasa2_jadual.forEach((row, i) => {
                     if(i===0) return;
-                    let kls = row[0].toString(), hari = row[1], slotIdx = parseInt(row[2]), subj = row[3], kodG = row[4], warna = row[5];
+                    let kls = row[0].toString(), hari = String(row[1] || '').trim().toUpperCase(), slotIdx = parseInt(row[2]), subj = row[3], kodG = row[4], warna = row[5];
+                    if (!hari) return;
                     kelasSet.add(kls);
                     if (!f2_jadualSediaAda[kls]) {
-                        f2_jadualSediaAda[kls] = {
-                            'ISNIN': new Array(15).fill(null), 'SELASA': new Array(15).fill(null),
-                            'RABU': new Array(15).fill(null), 'KHAMIS': new Array(15).fill(null), 'JUMAAT': new Array(15).fill(null)
-                        };
+                        f2_jadualSediaAda[kls] = {};
+                        senaraiHariMuat.forEach(hKey => { f2_jadualSediaAda[kls][hKey] = new Array(15).fill(null); });
+                    }
+                    if (!f2_jadualSediaAda[kls][hari]) {
+                        f2_jadualSediaAda[kls][hari] = new Array(15).fill(null);
                     }
                     let objSlot = { subjek: subj, kodGuru: kodG, warna: warna };
-                  if (slotIdx === 14 || subj === 'PKA') {
+                    if (slotIdx === 14 || subj === 'PKA') {
                         const isT1Kelas = window.dapatkanNoTahunKelasGlobal(kls) <= 2;
-                        const cbRehatHari = document.getElementById('rehat-' + hari.toLowerCase());
-                        const adaRehatHariIni = cbRehatHari ? cbRehatHari.checked : (hari !== 'JUMAAT');
+                        const slotH = (typeof window.dapatkanSlotIkutNamaHari === 'function') ? window.dapatkanSlotIkutNamaHari(hari) : null;
+                        const cbRehatHari = slotH ? document.getElementById('rehat-' + slotH.domCheck) : document.getElementById('rehat-' + hari.toLowerCase());
+                        const adaRehatHariIni = cbRehatHari ? cbRehatHari.checked : !(slotH ? slotH.isAkhir : hari === 'JUMAAT');
                         objSlot.posisi = isT1Kelas ? (adaRehatHariIni ? 'SEBELUM_REHAT' : 'AKHIR_PDP') : 'AWAL_PAGI';
                     }
                     f2_jadualSediaAda[kls][hari][slotIdx] = objSlot;
@@ -2395,12 +2648,20 @@
         });
 
         let fasa2_jadual = [["KELAS", "HARI", "SLOT_INDEKS", "SUBJEK", "KOD_GURU", "WARNA"]];
+        const senaraiHariAktifSimpan = (typeof window.dapatkanSenaraiHariAktif === 'function')
+            ? window.dapatkanSenaraiHariAktif()
+            : ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+
         if (f2_senaraiKelasUnik.length > 0 && Object.keys(f2_jadualSediaAda).length > 0) {
             f2_senaraiKelasUnik.forEach(kls => {
-                ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hari => {
-                    if(f2_jadualSediaAda[kls] && f2_jadualSediaAda[kls][hari]) {
-                        let slots = f2_jadualSediaAda[kls][hari];
-                        slots.forEach((s, idx) => {
+                const jadualKls = f2_jadualSediaAda[kls];
+                if (!jadualKls) return;
+                const urutanHariKls = senaraiHariAktifSimpan.every(h => Array.isArray(jadualKls[h]))
+                    ? senaraiHariAktifSimpan
+                    : Object.keys(jadualKls);
+                urutanHariKls.forEach(hari => {
+                    if (Array.isArray(jadualKls[hari])) {
+                        jadualKls[hari].forEach((s, idx) => {
                             if (s !== null) {
                                 fasa2_jadual.push([kls, hari, idx, s.subjek, s.kodGuru, s.warna]);
                             }
@@ -2446,16 +2707,19 @@
     }
 
 function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarangPKASekolah) {
+      const konfigInduk = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+      const slotHari = (typeof window.dapatkanSlotIkutNamaHari === 'function') ? window.dapatkanSlotIkutNamaHari(hariStr) : null;
+
       const mulaSekolahStr = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
       const wRehatBiasaMulaStr = document.getElementById('waktu-rehat-mula') ? document.getElementById('waktu-rehat-mula').value : '10:00';
       const wRehatBiasaTamatStr = document.getElementById('waktu-rehat-tamat') ? document.getElementById('waktu-rehat-tamat').value : '10:15';
       const wRehatJumMulaStr = document.getElementById('waktu-rehat-jum-mula') ? document.getElementById('waktu-rehat-jum-mula').value : wRehatBiasaMulaStr;
       const wRehatJumTamatStr = document.getElementById('waktu-rehat-jum-tamat') ? document.getElementById('waktu-rehat-jum-tamat').value : wRehatBiasaTamatStr;
-      const hariPerhimpunan = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toUpperCase();
+      const hariPerhimpunan = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : konfigInduk.hari[2].key).toUpperCase();
       const tempohRehatPKA = (typeof window.dapatkanTempohRehatPKA === 'function') ? window.dapatkanTempohRehatPKA() : 15;
 
       const mulaSekolahMinit = parseMasaKeMinitInduk(mulaSekolahStr, 450);
-      const isJum = (hariStr === 'JUMAAT');
+      const isJum = slotHari ? slotHari.isAkhir : (hariStr === konfigInduk.hariAkhirKey);
       const rMulaMinit = parseMasaKeMinitInduk(isJum ? wRehatJumMulaStr : wRehatBiasaMulaStr, 600);
       const rTamatAsalMinit = parseMasaKeMinitInduk(isJum ? wRehatJumTamatStr : wRehatBiasaTamatStr, 615);
       const rTamatNonPKAMinit = adaSebarangPKASekolah ? (rMulaMinit + 30) : Math.max(rMulaMinit + 15, rTamatAsalMinit);
@@ -2463,8 +2727,8 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       let rehatIdx = Math.floor((rMulaMinit - mulaSekolahMinit) / 30);
       if (isNaN(rehatIdx) || rehatIdx <= 0) rehatIdx = 5;
 
-      const cbRehat = document.getElementById('rehat-' + hariStr.toLowerCase());
-      const adaRehat = cbRehat ? cbRehat.checked : (hariStr !== 'JUMAAT');
+      const cbRehat = slotHari ? document.getElementById('rehat-' + slotHari.domCheck) : document.getElementById('rehat-' + hariStr.toLowerCase());
+      const adaRehat = cbRehat ? cbRehat.checked : !isJum;
 
       const noThn = (typeof window.dapatkanNoTahunKelasGlobal === 'function')
         ? window.dapatkanNoTahunKelasGlobal(namaKelas)
@@ -2478,7 +2742,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       );
       const isPKAT23 = !isT1 && aktifPKAHariIni && (hariStr !== hariPerhimpunan);
 
-      const pfx = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
+      const pfx = slotHari ? slotHari.domPfx : 'jum';
       const limitPdP = kiraMaxSlotDinamik(`waktu-${pfx}-t${noThn}`, adaRehat, isJum);
 
       // Slot 14: Sesi Pembentukan Karakter (PKA - 15 Minit)
@@ -2560,8 +2824,9 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
 
       if (senaraiKelas.length === 0) return { rowsSheet, rekodMemori };
 
-      const senaraiHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
-      const hariPerhimpunan = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toUpperCase();
+      const konfigGanti = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+      const senaraiHari = konfigGanti.hari.map(h => h.key);
+      const hariPerhimpunan = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : konfigGanti.hari[2].key).toUpperCase();
 
       // Semak sama ada mana-mana tahun di sekolah mengaktifkan PKA bagi penyelarasan masa selepas rehat
       let adaSebarangPKASekolah = [1, 2, 3, 4, 5, 6].some(t => document.getElementById(`pka-t${t}`) && document.getElementById(`pka-t${t}`).checked);
@@ -3794,13 +4059,13 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       };
 
 
-      const semakKelasAdaPKA = (namaKelas, noThn) => {
+const semakKelasAdaPKA = (namaKelas, noThn) => {
         const cb = document.getElementById(`pka-t${noThn}`);
         if (cb && cb.checked) return true;
         const mapArr = { 1: arraySubjekTahap1, 2: arraySubjekTahap2, 3: arraySubjekTahap3, 4: arraySubjekTahap4, 5: arraySubjekTahap5, 6: arraySubjekTahap6 };
         if (mapArr[noThn] && mapArr[noThn].some(s => s.nama && (s.nama.toUpperCase().includes('(PKA)') || s.nama.toUpperCase().includes('PEMBENTUKAN KARAKTER')))) return true;
         if (f2_jadualSediaAda[namaKelas]) {
-          return ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].some(h => f2_jadualSediaAda[namaKelas][h] && f2_jadualSediaAda[namaKelas][h][14]);
+          return Object.keys(f2_jadualSediaAda[namaKelas]).some(h => f2_jadualSediaAda[namaKelas][h] && f2_jadualSediaAda[namaKelas][h][14]);
         }
         return false;
       };
@@ -3823,28 +4088,29 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
 
         if (!semakKelasAdaPKA(kelas, noThn)) return;
 
-
+        const konfigKls = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        const senaraiHari = konfigKls.hari.map(h => h.key);
         const isPKAKelasIni = semakKelasAdaPKA(kelas, noThn);
         const isTahap1 = (noThn <= 2);
         const waktuMula = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
         const wRehatM = document.getElementById('waktu-rehat-mula') ? document.getElementById('waktu-rehat-mula').value : '10:00';
         const wRehatT = document.getElementById('waktu-rehat-tamat') ? document.getElementById('waktu-rehat-tamat').value : '10:30';
-        const hariPerhimpunan = document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU';
+        const perhRawKls = document.getElementById('tetapan-perhimpunan') ? String(document.getElementById('tetapan-perhimpunan').value || '').trim().toUpperCase() : '';
+        const hariPerhimpunan = senaraiHari.includes(perhRawKls) ? perhRawKls : konfigKls.hari[2].key;
 
-        const hariAdaRehat = {
-          'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-          'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-          'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-          'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-          'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
+        const hariAdaRehat = {};
+        konfigKls.hari.forEach(hObj => {
+          const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+          hariAdaRehat[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+        });
 
         const rehatIdx = window.rehatIndexGlobal || 5;
-        const senaraiHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
 
         const getLimitKelas = (hariStr) => {
-          const pfx = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
-          return kiraMaxSlotDinamik(`waktu-${pfx}-t${noThn}`, hariAdaRehat[hariStr], hariStr === 'JUMAAT');
+          const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+          const pfx = slotH ? slotH.domPfx : 'jum';
+          const isAkhir = slotH ? slotH.isAkhir : (hariStr === konfigKls.hariAkhirKey);
+          return kiraMaxSlotDinamik(`waktu-${pfx}-t${noThn}`, hariAdaRehat[hariStr], isAkhir);
         };
 
         let maxSlot = 0;
@@ -4158,28 +4424,30 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         const tbodyGuru = document.getElementById('jadual-guru-tbody');
         if (!selGuru || !selGuru.value || !tbodyGuru || !trHeaderGuru) return;
 
-        const profilG = f2_senaraiGuruPenuh.find(g => g.nama === selGuru.value || g.kod === selGuru.value);
+       const profilG = f2_senaraiGuruPenuh.find(g => g.nama === selGuru.value || g.kod === selGuru.value);
         if (!profilG) return;
         const kodG = String(profilG.kod || '').trim().toUpperCase();
         const warnaGuru = cariWarnaGuruPKA(kodG);
-        const senaraiHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+        const konfigGuru = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        const senaraiHari = konfigGuru.hari.map(h => h.key);
 
         const waktuMula = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
-        const hariPerhimpunan = document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU';
+        const perhRawGuru = document.getElementById('tetapan-perhimpunan') ? String(document.getElementById('tetapan-perhimpunan').value || '').trim().toUpperCase() : '';
+        const hariPerhimpunan = senaraiHari.includes(perhRawGuru) ? perhRawGuru : konfigGuru.hari[2].key;
         const rehatIdx = window.rehatIndexGlobal || 5;
 
-        const hariAdaRehatMap = {
-          'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-          'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-          'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-          'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-          'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
+        const hariAdaRehatMap = {};
+        konfigGuru.hari.forEach(hObj => {
+          const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+          hariAdaRehatMap[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+        });
 
         const getLimitKelasGuru = (kls, hariStr) => {
           const noT = dapatkanNoTahunKelas(kls);
-          const pfx = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
-          return kiraMaxSlotDinamik(`waktu-${pfx}-t${noT}`, hariAdaRehatMap[hariStr], hariStr === 'JUMAAT');
+          const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+          const pfx = slotH ? slotH.domPfx : 'jum';
+          const isAkhir = slotH ? slotH.isAkhir : (hariStr === konfigGuru.hariAkhirKey);
+          return kiraMaxSlotDinamik(`waktu-${pfx}-t${noT}`, hariAdaRehatMap[hariStr], isAkhir);
         };
 
         // Kumpul maklumat PKA dan PdP yang diajar oleh guru ini
@@ -4910,18 +5178,19 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         });
         if (!adaTahap1PKA && !adaTahap23PKA) return;
 
+       const konfigIndukPKA = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        const senaraiHariIndukPKA = konfigIndukPKA.hari.map(h => h.key);
         const waktuMula = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
         const wRehatM = document.getElementById('waktu-rehat-mula') ? document.getElementById('waktu-rehat-mula').value : '10:00';
-        const hariPerhimpunan = document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU';
+        const perhRawInduk = document.getElementById('tetapan-perhimpunan') ? String(document.getElementById('tetapan-perhimpunan').value || '').trim().toUpperCase() : '';
+        const hariPerhimpunan = senaraiHariIndukPKA.includes(perhRawInduk) ? perhRawInduk : konfigIndukPKA.hari[2].key;
         const rehatIdx = window.rehatIndexGlobal || 5;
 
-        const hariAdaRehatMap = {
-          'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-          'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-          'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-          'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-          'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
+        const hariAdaRehatMap = {};
+        konfigIndukPKA.hari.forEach(hObj => {
+          const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+          hariAdaRehatMap[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+        });
 
        const tempohRehatPKAInduk = (typeof window.dapatkanTempohRehatPKA === 'function') ? window.dapatkanTempohRehatPKA() : 15;
         const isRehatPKA30Induk = (tempohRehatPKAInduk === 30);
@@ -5140,10 +5409,12 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
           }
         });
 
-        kumpulanHari.forEach(grup => {
+       kumpulanHari.forEach(grup => {
           const hariSemasa = grup.hari;
           const isHariAdaRehat = hariAdaRehatMap[hariSemasa];
-          const pfxH = hariSemasa === 'ISNIN' ? 'isn' : (hariSemasa === 'SELASA' ? 'sel' : (hariSemasa === 'RABU' ? 'rab' : (hariSemasa === 'KHAMIS' ? 'kha' : 'jum')));
+          const slotHSemasa = window.dapatkanSlotIkutNamaHari(hariSemasa);
+          const pfxH = slotHSemasa ? slotHSemasa.domPfx : 'jum';
+          const isAkhirSemasa = slotHSemasa ? slotHSemasa.isAkhir : (hariSemasa === konfigIndukPKA.hariAkhirKey);
           const bilBaris = grup.rows.length;
 
           const metaBaris = grup.rows.map((tr, rIdx) => {
@@ -5156,7 +5427,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
             const pkaObj = slotsHariIni[14];
             const aktifPKA = (pkaObj && pkaObj.subjek === 'PKA') || adalahPKAAktifPadaHari(noT, hariSemasa);
             const kodGuruPKA = dapatkanKodGuruPKA(namaKelas, pkaObj);
-            const limKelas = kiraMaxSlotDinamik(`waktu-${pfxH}-t${noT}`, isHariAdaRehat, hariSemasa === 'JUMAAT');
+            const limKelas = kiraMaxSlotDinamik(`waktu-${pfxH}-t${noT}`, isHariAdaRehat, isAkhirSemasa);
 
             return {
               tr, rIdx, selAsal, offsetKls, namaKelas, noT, isT1, slotsHariIni, aktifPKA,
@@ -5532,13 +5803,27 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       window._pkaRendererDipasang = true;
     };
 
+window.loncatKeHariSekolahAktif = function(tarikhAsal) {
+      const konfig = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+      let d = new Date(tarikhAsal.getFullYear(), tarikhAsal.getMonth(), tarikhAsal.getDate());
+      let safety = 0;
+      while (konfig.hariCutiIndex.includes(d.getDay()) && safety < 7) {
+        d.setDate(d.getDate() + 1);
+        safety++;
+      }
+      return d;
+    };
+
     function setupDateInput() {
       const dateInput = document.getElementById('input-tarikh');
       dateInput.addEventListener('input', function(e) {
-        const date = new Date(this.value);
+        if (!this.value) return;
+        const [y, m, d] = this.value.split('-').map(Number);
+        const date = new Date(y, (m || 1) - 1, d || 1);
         const day = date.getDay();
-        if (day === 0 || day === 6) {
-          showToast('Sila pilih hari Isnin hingga Jumaat sahaja', 'error');
+        const konfig = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        if (konfig.hariCutiIndex.includes(day)) {
+          showToast(konfig.mesejCuti, 'error');
           this.value = '';
           document.getElementById('input-hari').value = '';
         }
@@ -5550,11 +5835,13 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       const hariInput = document.getElementById('input-hari');
       
       if (dateInput.value) {
-        const date = new Date(dateInput.value);
+        const [y, m, d] = dateInput.value.split('-').map(Number);
+        const date = new Date(y, (m || 1) - 1, d || 1);
         const day = date.getDay();
+        const konfig = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
         
-        if (day === 0 || day === 6) {
-          showToast('Sila pilih hari Isnin hingga Jumaat sahaja', 'error');
+        if (konfig.hariCutiIndex.includes(day)) {
+          showToast(konfig.mesejCuti, 'error');
           dateInput.value = '';
           hariInput.value = '';
           return;
@@ -5567,7 +5854,6 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         hariInput.value = '';
       }
     }
-
     function formatDate(date) {
       const d = date.getDate().toString().padStart(2, '0');
       const m = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -6333,15 +6619,17 @@ return `
         if (tab3) tab3.classList.remove('hidden');
         if (btn3) btn3.className = activeClass;
         
-        // Tetapkan tarikh "Hari Ini" jika TV baru dibuka pertama kali
+        // Tetapkan atau selaraskan tarikh TV mengikut kumpulan hari aktif (loncat ke Ahad bagi Kumpulan A / Isnin bagi Kumpulan B jika cuti)
         const tvDateInput = document.getElementById('tv-date-manual');
-        if (!tvDateInput.value) {
-          const today = new Date();
-          let useDate = today;
-          // Pintasan Pantas: Jika Sabtu/Ahad buka TV, loncat ke hari Isnin depan
-          if(today.getDay() === 6) useDate = new Date(today.getTime() + (2 * 24 * 60 * 60 * 1000));
-          if(today.getDay() === 0) useDate = new Date(today.getTime() + (1 * 24 * 60 * 60 * 1000));
-          
+        const konfigTabTV = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        let perluSetTarikhTV = !tvDateInput.value;
+        if (tvDateInput.value) {
+          const [ySemak, mSemak, dSemak] = tvDateInput.value.split('-').map(Number);
+          const tarikhSemak = new Date(ySemak, (mSemak || 1) - 1, dSemak || 1);
+          if (konfigTabTV.hariCutiIndex.includes(tarikhSemak.getDay())) perluSetTarikhTV = true;
+        }
+        if (perluSetTarikhTV) {
+          const useDate = window.loncatKeHariSekolahAktif(new Date());
           const yyyy = useDate.getFullYear();
           const mm = String(useDate.getMonth() + 1).padStart(2, '0');
           const dd = String(useDate.getDate()).padStart(2, '0');
@@ -6412,10 +6700,12 @@ return `
         const dateInput = document.getElementById('tv-date-manual');
         if (!dateInput || !dateInput.value) return;
         
-        const chosenDate = new Date(dateInput.value);
+        const [yM, mM, dM] = dateInput.value.split('-').map(Number);
+        const chosenDate = new Date(yM, (mM || 1) - 1, dM || 1);
         const dayIndex = chosenDate.getDay();
-        if (dayIndex === 0 || dayIndex === 6) {
-             showToast('AMARAN: Sekolah ditutup pada hujung minggu.', 'error');
+        const konfigTVManual = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        if (konfigTVManual.hariCutiIndex.includes(dayIndex)) {
+             showToast(`AMARAN: Sekolah ditutup pada hujung minggu (${konfigTVManual.kod === 'A' ? 'Jumaat & Sabtu' : 'Sabtu & Ahad'}).`, 'error');
              dateInput.value = ''; 
              return;
         }
@@ -6453,12 +6743,11 @@ return `
         const elDateManual = document.getElementById('tv-date-manual');
         if (!tajukUtama || !slaidInduk || !slaidGanti || !elDateManual) return;
 
+        const konfigTV = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
         let dateInput = elDateManual.value;
         if (!dateInput) {
-            let today = new Date();
-            if (today.getDay() === 6) today = new Date(today.getTime() + (2 * 24 * 60 * 60 * 1000));
-            else if (today.getDay() === 0) today = new Date(today.getTime() + (1 * 24 * 60 * 60 * 1000));
-            dateInput = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            const useDate = window.loncatKeHariSekolahAktif(new Date());
+            dateInput = `${useDate.getFullYear()}-${String(useDate.getMonth() + 1).padStart(2, '0')}-${String(useDate.getDate()).padStart(2, '0')}`;
             elDateManual.value = dateInput;
         }
 
@@ -6468,7 +6757,7 @@ return `
         const mStr = String(chosenDate.getMonth() + 1).padStart(2, '0');
         const yStr = chosenDate.getFullYear();
         const tarikhTVCari = `${dStr}/${mStr}/${yStr}`;
-        const namaHariPilihan = hariMap[chosenDate.getDay()] || 'ISNIN';
+        const namaHariPilihan = hariMap[chosenDate.getDay()] || konfigTV.hari[0].key;
         
         const tvRecords = savedRecords.filter(r => r.tarikh === tarikhTVCari);
         adaSlaidGanti = tvRecords.length > 0; 
@@ -6520,17 +6809,18 @@ return `
                     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
                 };
 
-                const hariAdaRehat = {
-                   'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-                   'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-                   'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-                   'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-                   'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-                };
+               const hariAdaRehat = {};
+                konfigTV.hari.forEach(hObj => {
+                   const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+                   hariAdaRehat[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+                });
 
                 const getLimit = (kelas, hariStr) => {
                    let t = 't' + ((typeof window.dapatkanNoTahunKelasGlobal === 'function') ? window.dapatkanNoTahunKelasGlobal(kelas) : 1);
-                   return kiraMaxSlotDinamik(`waktu-${hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')))}-${t}`, hariAdaRehat[hariStr], hariStr === 'JUMAAT');
+                   const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+                   const pfx = slotH ? slotH.domPfx : 'jum';
+                   const isAkhir = slotH ? slotH.isAkhir : (hariStr === konfigTV.hariAkhirKey);
+                   return kiraMaxSlotDinamik(`waktu-${pfx}-${t}`, hariAdaRehat[hariStr], isAkhir);
                 };
 
                 let maxSlotHariIni = 0;
@@ -6573,9 +6863,11 @@ return `
                 };
 
 
-                // KOD BAHARU: Semak kehadiran PKA pada hari pilihan TV bagi Tahap 1 dan Tahap 2/3
+              // KOD BAHARU: Semak kehadiran PKA pada hari pilihan TV bagi Tahap 1 dan Tahap 2/3
                 let elemenPerhimpunan = document.getElementById('tetapan-perhimpunan');
-                let isHariPerhimpunan = (elemenPerhimpunan ? elemenPerhimpunan.value : 'RABU') === namaHariPilihan;
+                let perhRawTV = elemenPerhimpunan ? String(elemenPerhimpunan.value || '').trim().toUpperCase() : '';
+                let hariPerhSahTV = konfigTV.hari.some(h => h.key === perhRawTV) ? perhRawTV : konfigTV.hari[2].key;
+                let isHariPerhimpunan = (hariPerhSahTV === namaHariPilihan);
                 let wRehatM = document.getElementById('waktu-rehat-mula') ? document.getElementById('waktu-rehat-mula').value : '10:00';
                 let wRehatT = document.getElementById('waktu-rehat-tamat') ? document.getElementById('waktu-rehat-tamat').value : '10:15';
                 let wJRehatM = document.getElementById('waktu-rehat-jum-mula') ? document.getElementById('waktu-rehat-jum-mula').value : '10:00';
@@ -6738,9 +7030,10 @@ return `
                             thHtmlMasa += `<th class="border-r-[2px] md:border-r-[3px] border-gray-800 bg-amber-50 text-amber-600 font-black text-center leading-tight text-[10px] md:text-xs lg:text-sm shadow-inner px-0.5 py-1 align-middle">${tPKARehat} - ${tRehatPKATV}</th>`;
                             currentMasa = tRehatPKATV;
                         } else {
-                            let teksRehatHarian = namaHariPilihan === 'JUMAAT' ? `${wJRehatM}<br>${wJRehatT}` : `${wRehatM}<br>${wRehatT}`;
+                            let isHariAkhirTV = (namaHariPilihan === konfigTV.hariAkhirKey);
+                            let teksRehatHarian = isHariAkhirTV ? `${wJRehatM}<br>${wJRehatT}` : `${wRehatM}<br>${wRehatT}`;
                             thHtmlMasa += `<th class="border-r-[2px] border-l-[2px] md:border-r-[3px] md:border-l-[3px] border-gray-800 bg-amber-50 text-amber-600 font-black text-center leading-tight text-[10px] md:text-xs lg:text-sm shadow-inner px-0.5 py-1 align-middle">${teksRehatHarian}</th>`;
-                            currentMasa = namaHariPilihan === 'JUMAAT' ? wJRehatT : wRehatT;
+                            currentMasa = isHariAkhirTV ? wJRehatT : wRehatT;
                         }
 
                         for(let i = rehatIndex; i < maxSlotHariIni; i++) {
@@ -7808,6 +8101,7 @@ let selObj = null;
                 khamis: document.getElementById('pka-hari-khamis') ? document.getElementById('pka-hari-khamis').checked : true,
                 jumaat: document.getElementById('pka-hari-jumaat') ? document.getElementById('pka-hari-jumaat').checked : true
             },
+           f1_kumpulanHari: (typeof window.dapatkanKumpulanHari === 'function') ? window.dapatkanKumpulanHari() : 'B',
             f1_perhimpunan: document.getElementById('tetapan-perhimpunan').value,
             f1_rehat: {
                 isnin: document.getElementById('rehat-isnin').checked, selasa: document.getElementById('rehat-selasa').checked,
@@ -7878,6 +8172,10 @@ let selObj = null;
                             document.getElementById('pka-hari-' + h).checked = !!state.f1_pka[h];
                         }
                     });
+                }
+
+               if (typeof window.pilihKumpulanHari === 'function') {
+                    window.pilihKumpulanHari(state.f1_kumpulanHari || 'B', true);
                 }
 
                 if(state.f1_perhimpunan && document.getElementById('tetapan-perhimpunan')) {
@@ -8209,13 +8507,12 @@ let selObj = null;
             window.f1LiveListenersBound = true;
         }
 
-        const hariAdaRehat = {
-           'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-           'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-           'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-           'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-           'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
+       const konfigLive = window.dapatkanKonfigKumpulanHari();
+        const hariAdaRehat = {};
+        konfigLive.hari.forEach(h => {
+            const cbR = document.getElementById(`rehat-${h.domCheck}`);
+            hariAdaRehat[h.key] = cbR ? cbR.checked : !h.isAkhir;
+        });
 
        const abaiKiraan = (namaStr) => {
             let val = (namaStr || '').toUpperCase();
@@ -8244,13 +8541,13 @@ let selObj = null;
             6: semakJumlah(arraySubjekTahap6, '6')
         };
 
-        const senaraiHariInfo = [
-            { pfx: 'isn', nama: 'Isnin', key: 'ISNIN', isJum: false, idx: 0 },
-            { pfx: 'sel', nama: 'Selasa', key: 'SELASA', isJum: false, idx: 1 },
-            { pfx: 'rab', nama: 'Rabu', key: 'RABU', isJum: false, idx: 2 },
-            { pfx: 'kha', nama: 'Khamis', key: 'KHAMIS', isJum: false, idx: 3 },
-            { pfx: 'jum', nama: 'Jumaat', key: 'JUMAAT', isJum: true, idx: 4 }
-        ];
+        const senaraiHariInfo = konfigLive.hari.map(h => ({
+            pfx: h.domPfx,
+            nama: h.nama,
+            key: h.key,
+            isJum: h.isAkhir,
+            idx: h.idx
+        }));
 
         const formatTempohMinit = (mins) => {
             let m = Math.abs(Math.round(mins));
@@ -8499,13 +8796,15 @@ let selObj = null;
 
        // Pengesahan Ketat Penyelarasan Subjek Pembentukan Karakter (PKA) Antara Kad & Peruntukan Subjek Tahun 1-6
        let senaraiSemuaTahun = [arraySubjekTahap1, arraySubjekTahap2, arraySubjekTahap3, arraySubjekTahap4, arraySubjekTahap5, arraySubjekTahap6];
+     const konfigSimpan = window.dapatkanKonfigKumpulanHari();
        const adaTahap23PKAAktif = [3, 4, 5, 6].some(t => document.getElementById(`pka-t${t}`) && document.getElementById(`pka-t${t}`).checked);
-       const hariPerhSemasa = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toLowerCase();
+       const hariPerhSemasaKey = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : konfigSimpan.hari[2].key).toUpperCase();
+       const slotPerhSemasa = window.dapatkanSlotIkutNamaHari(hariPerhSemasaKey);
        const bilHariPKATahap23 = ['isnin', 'selasa', 'rabu', 'khamis', 'jumaat'].filter(h => document.getElementById('pka-hari-' + h) && document.getElementById('pka-hari-' + h).checked).length;
 
        if (adaTahap23PKAAktif) {
-           if (document.getElementById('pka-hari-' + hariPerhSemasa) && document.getElementById('pka-hari-' + hariPerhSemasa).checked) {
-               showToast(`RALAT PKA: Subjek Pembentukan Karakter (PKA) Tahap 2 & 3 tidak boleh diadakan pada Hari Perhimpunan (${hariPerhSemasa.toUpperCase()})!`, 'error');
+           if (slotPerhSemasa && document.getElementById('pka-hari-' + slotPerhSemasa.domCheck) && document.getElementById('pka-hari-' + slotPerhSemasa.domCheck).checked) {
+               showToast(`RALAT PKA: Subjek Pembentukan Karakter (PKA) Tahap 2 & 3 tidak boleh diadakan pada Hari Perhimpunan (${hariPerhSemasaKey})!`, 'error');
                return;
            }
            if (bilHariPKATahap23 !== 4) {
@@ -8572,8 +8871,10 @@ let selObj = null;
 
        const val = (id) => document.getElementById(id) ? document.getElementById(id).value : '';
        const isChecked = (id) => document.getElementById(id) ? document.getElementById(id).checked : false;
-let fasa1_asas = [
+
+       let fasa1_asas = [
            ["KATEGORI", "ITEM", "NILAI"],
+           ["Kumpulan_Hari", "Pilihan", konfigSimpan.kod],
            ["Perhimpunan", "Hari", val('tetapan-perhimpunan')],
            ["Perhimpunan", "Tamat", val('waktu-perhimpunan-tamat')],
            ["Rehat_Biasa", "Mula", val('waktu-rehat-mula')],
@@ -8581,31 +8882,16 @@ let fasa1_asas = [
            ["Rehat_Jumaat", "Mula", val('waktu-rehat-jum-mula')],
            ["Rehat_Jumaat", "Tamat", val('waktu-rehat-jum-tamat')],
            ["Rehat_PKA", "Tempoh", String((typeof window.dapatkanTempohRehatPKA === 'function') ? window.dapatkanTempohRehatPKA() : 15)],
-           ["Hari_Rehat", "Isnin", isChecked('rehat-isnin')],           ["Hari_Rehat", "Selasa", isChecked('rehat-selasa')],
-           ["Hari_Rehat", "Rabu", isChecked('rehat-rabu')],
-           ["Hari_Rehat", "Khamis", isChecked('rehat-khamis')],
-           ["Hari_Rehat", "Jumaat", isChecked('rehat-jumaat')],
-           ["Tasmik_Hari", "Isnin", isChecked('tasmik-isnin')],
-           ["Tasmik_Hari", "Selasa", isChecked('tasmik-selasa')],
-           ["Tasmik_Hari", "Rabu", isChecked('tasmik-rabu')],
-           ["Tasmik_Hari", "Khamis", isChecked('tasmik-khamis')],
-           ["Tasmik_Hari", "Jumaat", isChecked('tasmik-jumaat')],
-           ["PJ_Hari", "Isnin", isChecked('pj-isnin')],
-           ["PJ_Hari", "Selasa", isChecked('pj-selasa')],
-           ["PJ_Hari", "Rabu", isChecked('pj-rabu')],
-           ["PJ_Hari", "Khamis", isChecked('pj-khamis')],
-           ["PJ_Hari", "Jumaat", isChecked('pj-jumaat')],
+           ...konfigSimpan.hari.map(h => ["Hari_Rehat", h.nama, isChecked(`rehat-${h.domCheck}`)]),
+           ...konfigSimpan.hari.map(h => ["Tasmik_Hari", h.nama, isChecked(`tasmik-${h.domCheck}`)]),
+           ...konfigSimpan.hari.map(h => ["PJ_Hari", h.nama, isChecked(`pj-${h.domCheck}`)]),
            ["PKA_Tahun", "T1", isChecked('pka-t1')],
            ["PKA_Tahun", "T2", isChecked('pka-t2')],
            ["PKA_Tahun", "T3", isChecked('pka-t3')],
            ["PKA_Tahun", "T4", isChecked('pka-t4')],
            ["PKA_Tahun", "T5", isChecked('pka-t5')],
            ["PKA_Tahun", "T6", isChecked('pka-t6')],
-           ["PKA_Hari", "Isnin", isChecked('pka-hari-isnin')],
-           ["PKA_Hari", "Selasa", isChecked('pka-hari-selasa')],
-           ["PKA_Hari", "Rabu", isChecked('pka-hari-rabu')],
-           ["PKA_Hari", "Khamis", isChecked('pka-hari-khamis')],
-           ["PKA_Hari", "Jumaat", isChecked('pka-hari-jumaat')],
+           ...konfigSimpan.hari.map(h => ["PKA_Hari", h.nama, isChecked(`pka-hari-${h.domCheck}`)]),
            ["Had_Beban", "GB", val('max-gb')],
            ["Had_Beban", "PK", val('max-pk')],
            ["Had_Beban", "GAB", val('max-gab')],
@@ -8624,11 +8910,16 @@ let fasa1_asas = [
 
        let fasa1_matriks = [
            ["HARI", "WAKTU_MULA_SEKOLAH", "TAHUN_1", "TAHUN_2", "TAHUN_3", "TAHUN_4", "TAHUN_5", "TAHUN_6"],
-           ["ISNIN", val('waktu-mula-sekolah'), val('waktu-isn-t1'), val('waktu-isn-t2'), val('waktu-isn-t3'), val('waktu-isn-t4'), val('waktu-isn-t5'), val('waktu-isn-t6')],
-           ["SELASA", val('waktu-mula-sekolah'), val('waktu-sel-t1'), val('waktu-sel-t2'), val('waktu-sel-t3'), val('waktu-sel-t4'), val('waktu-sel-t5'), val('waktu-sel-t6')],
-           ["RABU", val('waktu-mula-sekolah'), val('waktu-rab-t1'), val('waktu-rab-t2'), val('waktu-rab-t3'), val('waktu-rab-t4'), val('waktu-rab-t5'), val('waktu-rab-t6')],
-           ["KHAMIS", val('waktu-mula-sekolah'), val('waktu-kha-t1'), val('waktu-kha-t2'), val('waktu-kha-t3'), val('waktu-kha-t4'), val('waktu-kha-t5'), val('waktu-kha-t6')],
-           ["JUMAAT", val('waktu-mula-sekolah'), val('waktu-jum-t1'), val('waktu-jum-t2'), val('waktu-jum-t3'), val('waktu-jum-t4'), val('waktu-jum-t5'), val('waktu-jum-t6')]
+           ...konfigSimpan.hari.map(h => [
+               h.key,
+               val('waktu-mula-sekolah'),
+               val(`waktu-${h.domPfx}-t1`),
+               val(`waktu-${h.domPfx}-t2`),
+               val(`waktu-${h.domPfx}-t3`),
+               val(`waktu-${h.domPfx}-t4`),
+               val(`waktu-${h.domPfx}-t5`),
+               val(`waktu-${h.domPfx}-t6`)
+           ])
        ];
 
        let fasa1_subjek = [["TAHUN", "NAMA_SUBJEK", "WAKTU_MINGGUAN"]];
@@ -9773,10 +10064,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             `;
         } else {
             let notaJumaat = '';
+            const konfigZon = window.dapatkanKonfigKumpulanHari();
             if (adaHariBiasa && adaHariJumaat && jumMulaEl && jumTamatEl && jumMulaEl.value !== mulaStr) {
                 const tengahJum = formatMasaZon(parseMinitZon(jumMulaEl.value) + 15);
                 const tamatPKAJum = formatMasaZon(parseMinitZon(jumMulaEl.value) + 15 + tempohRehatPKA);
-                notaJumaat = `<div class="text-emerald-800 border-t border-purple-200/50 pt-0.5 mt-0.5">• <span class="font-black">Jumaat:</span> Tahun Ada PKA Rehat ${tempohRehatPKA}m (${tengahJum} – ${tamatPKAJum})</div>`;
+                notaJumaat = `<div class="text-emerald-800 border-t border-purple-200/50 pt-0.5 mt-0.5">• <span class="font-black">${konfigZon.hariAkhirNama}:</span> Tahun Ada PKA Rehat ${tempohRehatPKA}m (${tengahJum} – ${tamatPKAJum})</div>`;
             }
 
             const barisKedua = tahunTiadaPKA.length > 0
@@ -9931,7 +10223,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         if (!window.memoriTempohRehatHari || abaikanAnjak === true || !isTab4Aktif) {
             window.memoriTempohRehatHari = { ...statusRehatSemasa };
         } else {
-            const namaHariPenuh = { isn: 'Isnin', sel: 'Selasa', rab: 'Rabu', kha: 'Khamis', jum: 'Jumaat' };
+            const konfigRehat = window.dapatkanKonfigKumpulanHari();
+            const namaHariPenuh = {};
+            konfigRehat.hari.forEach(h => { namaHariPenuh[h.domPfx] = h.nama; });
             let senaraiHariAnjak = [];
             let nilaiDeltaTerakhir = 0;
 
@@ -9956,8 +10250,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             });
 
             if (senaraiHariAnjak.length > 0) {
-                const labelHari = (senaraiHariAnjak.length === 4 && senaraiHariAnjak[0] === 'Isnin' && senaraiHariAnjak[3] === 'Khamis')
-                    ? 'Isnin - Khamis'
+                const labelHari = (senaraiHariAnjak.length === 4 && senaraiHariAnjak[0] === konfigRehat.hari[0].nama && senaraiHariAnjak[3] === konfigRehat.hari[3].nama)
+                    ? konfigRehat.julat4Hari
                     : senaraiHariAnjak.join(', ');
                 const teksTindakan = nilaiDeltaTerakhir > 0
                     ? `ditambah +${nilaiDeltaTerakhir} minit`
@@ -9966,7 +10260,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             }
         }
         
-        // Selaraskan semula anjakan 15 minit PKA jika status Hari Terdapat Rehat (seperti Jumaat) diubah
+        // Selaraskan semula anjakan 15 minit PKA jika status Hari Terdapat Rehat diubah
         if(typeof selaraskanMatriksDanSubjekPKA === 'function') selaraskanMatriksDanSubjekPKA(abaikanAnjak);
 
         // Arahan paksa pengiraan kapasiti sebaik sahaja butang rehat ditekan
@@ -9974,7 +10268,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
     }
     setTimeout(() => kawalInputRehat(true), 500);
 
-  // Fungsi Semakan Status Aktif Pembentukan Karakter (PKA) Mengikut Tahun (1-6) & Hari
+  // Fungsi Semakan Status Aktif Pembentukan Karakter (PKA) Mengikut Tahun (1-6) & Hari (Sokong Kumpulan A & B)
     function adalahPKAAktifPadaHari(tahunNum, hariPfx) {
         const t = parseInt(tahunNum, 10);
         const cbTahun = document.getElementById(`pka-t${t}`);
@@ -9982,12 +10276,12 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         const wujudDalamSubjek = mapArrThn[t] && mapArrThn[t].some(s => s.nama && (s.nama.toUpperCase().includes('(PKA)') || s.nama.toUpperCase().includes('PEMBENTUKAN KARAKTER')));
         const isTahunAktif = (cbTahun && cbTahun.checked) || wujudDalamSubjek;
         if (!isTahunAktif) return false;
-        if (t === 1 || t === 2) return true; // Tahap 1 wajib 5 hari (Isnin - Jumaat)
-        const mapPfxKeNama = { isn: 'isnin', sel: 'selasa', rab: 'rabu', kha: 'khamis', jum: 'jumaat', ISNIN: 'isnin', SELASA: 'selasa', RABU: 'rabu', KHAMIS: 'khamis', JUMAAT: 'jumaat' };
-        const namaHari = mapPfxKeNama[hariPfx] || 'isnin';
-        const hariPerh = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toLowerCase();
-        if (namaHari === hariPerh) return false; // Hari Perhimpunan tidak boleh ada PKA Tahap 2 & 3
-        const cbHari = document.getElementById(`pka-hari-${namaHari}`);
+        const slotHari = window.dapatkanSlotHariFleksibel(hariPfx);
+        if (!slotHari) return false;
+        if (t === 1 || t === 2) return true; // Tahap 1 wajib 5 hari persekolahan aktif
+        const hariPerhKey = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : '').toUpperCase();
+        if (slotHari.key === hariPerhKey) return false; // Hari Perhimpunan tidak boleh ada PKA Tahap 2 & 3
+        const cbHari = document.getElementById(`pka-hari-${slotHari.domCheck}`);
         return cbHari ? cbHari.checked : false;
     }
 
@@ -10006,21 +10300,22 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
         if (tamatHiddenEl) tamatHiddenEl.value = tamatStr;
         if (labelMasaEl) {
-            const hariRaw = (hariPerhEl && hariPerhEl.value) ? hariPerhEl.value : 'RABU';
+            const konfigP = window.dapatkanKonfigKumpulanHari();
+            const hariRaw = (hariPerhEl && hariPerhEl.value) ? hariPerhEl.value : konfigP.hari[2].key;
             const hariCantik = hariRaw.charAt(0).toUpperCase() + hariRaw.slice(1).toLowerCase();
             labelMasaEl.textContent = `${mulaStr} – ${tamatStr} (${hariCantik})`;
         }
     };
 
-    // Fungsi Mengunci Hari Perhimpunan Daripada Dipilih Untuk PKA Tahap 2 & 3
+    // Fungsi Mengunci Hari Perhimpunan Daripada Dipilih Untuk PKA Tahap 2 & 3 (Sokong Kumpulan A & B)
     window.kawalHariPerhimpunanPKA = function(abaikanAnjak = false) {
-        const hariPerh = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toLowerCase();
-        const semuaHari = ['isnin', 'selasa', 'rabu', 'khamis', 'jumaat'];
-        semuaHari.forEach(h => {
-            const cb = document.getElementById(`pka-hari-${h}`);
+        const konfigP = window.dapatkanKonfigKumpulanHari();
+        const hariPerhKey = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : konfigP.hari[2].key).toUpperCase();
+        konfigP.hari.forEach(hObj => {
+            const cb = document.getElementById(`pka-hari-${hObj.domCheck}`);
             if (!cb) return;
             const lbl = cb.closest('label');
-            if (h === hariPerh) {
+            if (hObj.key === hariPerhKey) {
                 cb.checked = false;
                 cb.disabled = true;
                 if (lbl) {
@@ -10235,10 +10530,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
     };
 
     window.kawalHariPKATahap23 = function(el) {
-        const hariPerh = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU').toLowerCase();
-        if (el && el.id === `pka-hari-${hariPerh}`) {
+        const hariPerhKey = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : '').toUpperCase();
+        const slotPerh = window.dapatkanSlotIkutNamaHari(hariPerhKey);
+        if (el && slotPerh && el.id === `pka-hari-${slotPerh.domCheck}`) {
             el.checked = false;
-            showToast(`PKA Tahap 2 & 3 tidak boleh diadakan pada Hari Perhimpunan (${hariPerh.toUpperCase()})!`, 'error');
+            showToast(`PKA Tahap 2 & 3 tidak boleh diadakan pada Hari Perhimpunan (${hariPerhKey})!`, 'error');
             return;
         }
         const cbs = ['isnin', 'selasa', 'rabu', 'khamis', 'jumaat'].map(h => document.getElementById(`pka-hari-${h}`));
@@ -10393,7 +10689,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
     window.jalankanHealthCheck = function(isVisual = true) {
         let markah = 100;
         let logUlasan = [];
-        const senaraiHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+        const konfigHC = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        const senaraiHari = konfigHC.hari.map(h => h.key);
         let mulaSekolahStrHC = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
         let rehatMulaStrHC = document.getElementById('waktu-rehat-mula') ? document.getElementById('waktu-rehat-mula').value : '10:00';
         let [mH_HC, mM_HC] = mulaSekolahStrHC.split(':').map(Number);
@@ -10401,16 +10698,17 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         let kiraRehatIdx = Math.floor(((rmH_HC * 60 + rmM_HC) - (mH_HC * 60 + mM_HC)) / 30);
         if (!isNaN(kiraRehatIdx) && kiraRehatIdx > 0) window.rehatIndexGlobal = kiraRehatIdx;
         const rehatIdx = (typeof window.rehatIndexGlobal === 'number') ? window.rehatIndexGlobal : 5;
-        
-        const hariPJBoleh = {
-            'ISNIN': document.getElementById('pj-isnin') ? document.getElementById('pj-isnin').checked : false,
-            'SELASA': document.getElementById('pj-selasa') ? document.getElementById('pj-selasa').checked : true,
-            'RABU': document.getElementById('pj-rabu') ? document.getElementById('pj-rabu').checked : true,
-            'KHAMIS': document.getElementById('pj-khamis') ? document.getElementById('pj-khamis').checked : true,
-            'JUMAAT': document.getElementById('pj-jumaat') ? document.getElementById('pj-jumaat').checked : false
-        };
-       let hariPJPilihan = Object.keys(hariPJBoleh).filter(h => hariPJBoleh[h]);
-        if (hariPJPilihan.length < 2) hariPJPilihan = ['SELASA', 'RABU', 'KHAMIS'];
+
+        const hariAdaRehat = {};
+        const hariPJBoleh = {};
+        konfigHC.hari.forEach(hObj => {
+            const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+            hariAdaRehat[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+            const cbPJ = document.getElementById(`pj-${hObj.domCheck}`);
+            hariPJBoleh[hObj.key] = cbPJ ? cbPJ.checked : (hObj.idx >= 1 && hObj.idx <= 3);
+        });
+        let hariPJPilihan = Object.keys(hariPJBoleh).filter(h => hariPJBoleh[h]);
+        if (hariPJPilihan.length < 2) hariPJPilihan = [konfigHC.hari[1].key, konfigHC.hari[2].key, konfigHC.hari[3].key];
 
         let pjPetang = false;
         let pjLebihPadang = false;
@@ -10465,7 +10763,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             let rekodHariPJKelas = [];
 
           senaraiHari.forEach(hari => {
-                let adaRehatPJHC = document.getElementById('rehat-' + hari.toLowerCase()) ? document.getElementById('rehat-' + hari.toLowerCase()).checked : (hari !== 'JUMAAT');
+                let adaRehatPJHC = Boolean(hariAdaRehat[hari]);
                 let hadPagiPJHC = adaRehatPJHC ? rehatIdx : (rehatIdx + 1);
                 let indeksPJ = [];
                 if (f2_jadualSediaAda[kelas] && f2_jadualSediaAda[kelas][hari]) {
@@ -10530,7 +10828,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">Isu PJ: ${pjTidakLengkap ? 'Terdapat waktu PJ yang belum terisi/kosong. ' : ''}${pjPetang ? 'Terdapat kelas PJ selepas rehat. ' : ''}${pjLuarHari ? 'PJ di luar hari ditetapkan. ' : ''}${pjTerpecah ? mesejTerpecah : ''}${pjLebihPadang ? 'Lebih 2 kelas di padang pada masa yang sama. ' : ''}${pjHariKosong ? 'Terdapat hari pilihan PJ yang tiada kelas PJ.' : ''}</span></div>`);
         } else {
             const mesejSempurnaPJ = adaKelasPJ3Masa
-                ? `PJ Sempurna: Sebelum rehat sahaja, patuh syarat 3 masa (2 berturut-turut + 1 hari lain) & 2 masa, maks 2 kelas serentak (${hariPJPilihan.join(', ')}).`
+                ? `PJ Sempurna: Sebelum rehat sahaja, patuh syarat 3 masa (2 berturut-turut + 1 masa hari lain) & 2 masa, maks 2 kelas serentak (${hariPJPilihan.join(', ')}).`
                 : `PJ Sempurna: Waktu Pagi sahaja, 2 masa berturut-turut, maks 2 kelas serentak & semua hari pilihan terisi (${hariPJPilihan.join(', ')}).`;
             logUlasan.push(`<div class="flex items-start gap-2 mb-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i><span class="text-xs font-semibold text-gray-700">${mesejSempurnaPJ}</span></div>`);
         }
@@ -10539,17 +10837,12 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         let isuWaktuHujung = 0;
         let bilSlotAkhirPengisi = 0;
         let jumSlotAkhirKeseluruhan = 0;
-        const hariAdaRehat = {
-           'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-           'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-           'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-           'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-           'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
-       const getLimitLocal = (kelas, hariStr) => {
+        const getLimitLocal = (kelas, hariStr) => {
            let t = 't' + ((typeof window.dapatkanNoTahunKelasGlobal === 'function') ? window.dapatkanNoTahunKelasGlobal(kelas) : 1);
-           let h = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
-           return kiraMaxSlotDinamik(`waktu-${h}-${t}`, hariAdaRehat[hariStr], hariStr === 'JUMAAT');
+           const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+           let pfx = slotH ? slotH.domPfx : 'jum';
+           let isHariAkhir = slotH ? slotH.isAkhir : (hariStr === konfigHC.hariAkhirKey);
+           return kiraMaxSlotDinamik(`waktu-${pfx}-${t}`, hariAdaRehat[hariStr], isHariAkhir);
         };
 
         let maksLimitHarianHC = {};
@@ -10610,14 +10903,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 let masaHariIni = 0;
                 let masaTasmikHariIni = 0;
 
-               const hariPerhHC = document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : 'RABU';
+              const hariPerhHC = (document.getElementById('tetapan-perhimpunan') ? document.getElementById('tetapan-perhimpunan').value : konfigHC.hari[2].key).toUpperCase();
                 const tempohRehatPKAHC = (typeof window.dapatkanTempohRehatPKA === 'function') ? window.dapatkanTempohRehatPKA() : 15;
                 const adaSebarangPKAHC = [1, 2, 3, 4, 5, 6].some(t => document.getElementById(`pka-t${t}`) && document.getElementById(`pka-t${t}`).checked) ||
                     f2_senaraiKelasUnik.some(kL => senaraiHari.some(hL => f2_jadualSediaAda[kL] && f2_jadualSediaAda[kL][hL] && f2_jadualSediaAda[kL][hL][14]));
                 const dapatkanDurasiRehatNonPKAHC = (hariStr) => {
                     if (adaSebarangPKAHC) return 30;
-                    const idM = (hariStr === 'JUMAAT') ? 'waktu-rehat-jum-mula' : 'waktu-rehat-mula';
-                    const idT = (hariStr === 'JUMAAT') ? 'waktu-rehat-jum-tamat' : 'waktu-rehat-tamat';
+                    const isHariAkhirHC = (hariStr === konfigHC.hariAkhirKey);
+                    const idM = isHariAkhirHC ? 'waktu-rehat-jum-mula' : 'waktu-rehat-mula';
+                    const idT = isHariAkhirHC ? 'waktu-rehat-jum-tamat' : 'waktu-rehat-tamat';
                     const sM = document.getElementById(idM) ? document.getElementById(idM).value : '10:00';
                     const sT = document.getElementById(idT) ? document.getElementById(idT).value : '10:15';
                     const [h1, m1] = sM.split(':').map(Number);
@@ -11010,11 +11304,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                 </div>
                             </div>
                         </td>
-                        ${renderSelHari('ISNIN')}
-                        ${renderSelHari('SELASA')}
-                        ${renderSelHari('RABU')}
-                        ${renderSelHari('KHAMIS')}
-                        ${renderSelHari('JUMAAT')}
+                      ${konfigHC.hari.map(hObj => renderSelHari(hObj.key)).join('')}
                         <td class="py-2.5 px-3 border-b border-gray-100 text-center">
                             <span class="font-black text-sm text-indigo-900">${g.jumlahBiasa}</span>
                             <span class="text-[10px] font-bold text-gray-400"> / ${g.maxWaktu}</span>
@@ -11027,12 +11317,14 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 `;
             }).join('');
 
+            const thHariRumusanHTML = konfigHC.hari.map(hObj => `<th class="py-2.5 px-2 text-center font-extrabold">${hObj.pendek}</th>`).join('');
+
             const dasbodHTML = `
                 <div class="bg-gray-50 border border-gray-200 p-5 rounded-2xl shadow-inner mb-6 fade-in border-l-4 border-l-indigo-500">
                     <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-4 border-b border-gray-200 pb-4">
                         <div>
                             <h3 class="text-sm font-black text-gray-800 uppercase tracking-widest flex items-center gap-2"><i class="fa-solid fa-heart-pulse text-rose-500"></i> Dashboard Kesihatan & Rumusan Jadual</h3>
-                            <p class="text-[10px] font-bold text-gray-500 mt-0.5">Analisis Kualiti Psikologi, Keseimbangan Harian (Termasuk Tasmik) & Logistik Automatik AI</p>
+                            <p class="text-[10px] font-bold text-gray-500 mt-0.5">Analisis Kualiti Psikologi, Keseimbangan Harian (Termasuk Tasmik) & Logistik Automatik AI (${konfigHC.tajuk}: ${konfigHC.julatTeks})</p>
                         </div>
                         <div class="text-center md:text-right bg-white px-5 py-2 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
                             <div class="text-right">
@@ -11058,11 +11350,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                 <thead>
                                     <tr class="bg-indigo-900 text-white text-[10px] uppercase tracking-wider">
                                         <th class="py-2.5 px-3 text-left font-extrabold">Profil Guru</th>
-                                        <th class="py-2.5 px-2 text-center font-extrabold">Isn</th>
-                                        <th class="py-2.5 px-2 text-center font-extrabold">Sel</th>
-                                        <th class="py-2.5 px-2 text-center font-extrabold">Rab</th>
-                                        <th class="py-2.5 px-2 text-center font-extrabold">Kha</th>
-                                        <th class="py-2.5 px-2 text-center font-extrabold">Jum</th>
+                                        ${thHariRumusanHTML}
                                         <th class="py-2.5 px-3 text-center font-extrabold">Jumlah Waktu (Termasuk TSMK)</th>
                                         <th class="py-2.5 px-3 text-center font-extrabold">Rentetan Mengajar</th>
                                     </tr>
@@ -11145,22 +11433,39 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
        if(f2_senaraiKelasUnik.length === 0) { hideLoading(); showToast('Tiada tugasan kelas dijumpai dalam profil guru.', 'error'); return; }
 
-       let elemenPerhimpunan = document.getElementById('tetapan-perhimpunan');
-       const hariPerhimpunan = elemenPerhimpunan ? elemenPerhimpunan.value : 'RABU';
-       
-       const hariAdaRehat = {
-           'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-           'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-           'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-           'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-           'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
+      const konfigF2 = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+       const hariHari = konfigF2.hari.map(h => h.key);
+       const hariBiasa4 = konfigF2.hari.filter(h => !h.isAkhir).map(h => h.key);
+       const hariAkhirKey = konfigF2.hariAkhirKey;
+       const binaPapanKosongKelas = () => {
+           const obj = {};
+           hariHari.forEach(hKey => { obj[hKey] = new Array(15).fill(null); });
+           return obj;
        };
 
-       // KOD BAHARU: Sistem "Pemanggil Had Masa Dinamik" untuk setiap kelas/hari (Mengikut Tahun 1 - Tahun 6)
+       let elemenPerhimpunan = document.getElementById('tetapan-perhimpunan');
+       const nilaiPerhRaw = elemenPerhimpunan ? String(elemenPerhimpunan.value || '').trim().toUpperCase() : '';
+       const hariPerhimpunan = hariHari.includes(nilaiPerhRaw) ? nilaiPerhRaw : konfigF2.hari[2].key;
+       
+       const hariAdaRehat = {};
+       const hariTasmikBoleh = {};
+       const hariPJBoleh = {};
+       konfigF2.hari.forEach(hObj => {
+           const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+           hariAdaRehat[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+           const cbT = document.getElementById(`tasmik-${hObj.domCheck}`);
+           hariTasmikBoleh[hObj.key] = cbT ? cbT.checked : hObj.isAkhir;
+           const cbP = document.getElementById(`pj-${hObj.domCheck}`);
+           hariPJBoleh[hObj.key] = cbP ? cbP.checked : (hObj.idx >= 1 && hObj.idx <= 3);
+       });
+
+       // KOD BAHARU: Sistem "Pemanggil Had Masa Dinamik" untuk setiap kelas/hari (Mengikut Kumpulan A / B & Tahun 1 - Tahun 6)
        const getLimit = (kelas, hariStr) => {
            let t = 't' + window.dapatkanNoTahunKelasGlobal(kelas);
-           let h = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
-           return kiraMaxSlotDinamik(`waktu-${h}-${t}`, hariAdaRehat[hariStr], hariStr === 'JUMAAT');
+           const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+           let pfx = slotH ? slotH.domPfx : 'jum';
+           let isAkhir = slotH ? slotH.isAkhir : (hariStr === hariAkhirKey);
+           return kiraMaxSlotDinamik(`waktu-${pfx}-${t}`, hariAdaRehat[hariStr], isAkhir);
        };
        
        let mulaSekolahStr = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
@@ -11170,33 +11475,14 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
        let rehatIndex = Math.floor(((rmH * 60 + rmM) - (mH * 60 + mM)) / 30);
        window.rehatIndexGlobal = rehatIndex; 
        
-       const hariTasmikBoleh = {
-           'ISNIN': document.getElementById('tasmik-isnin').checked, 'SELASA': document.getElementById('tasmik-selasa').checked,
-           'RABU': document.getElementById('tasmik-rabu').checked, 'KHAMIS': document.getElementById('tasmik-khamis').checked,
-           'JUMAAT': document.getElementById('tasmik-jumaat').checked
-       };
        let hariTasmikPilihan = Object.keys(hariTasmikBoleh).filter(h => hariTasmikBoleh[h]);
-
-       const hariPJBoleh = {
-           'ISNIN': document.getElementById('pj-isnin') ? document.getElementById('pj-isnin').checked : false,
-           'SELASA': document.getElementById('pj-selasa') ? document.getElementById('pj-selasa').checked : true,
-           'RABU': document.getElementById('pj-rabu') ? document.getElementById('pj-rabu').checked : true,
-           'KHAMIS': document.getElementById('pj-khamis') ? document.getElementById('pj-khamis').checked : true,
-           'JUMAAT': document.getElementById('pj-jumaat') ? document.getElementById('pj-jumaat').checked : false
-       };
        let hariPJPilihan = Object.keys(hariPJBoleh).filter(h => hariPJBoleh[h]);
-       if (hariPJPilihan.length < 2) hariPJPilihan = ['SELASA', 'RABU', 'KHAMIS'];
+       if (hariPJPilihan.length < 2) hariPJPilihan = [konfigF2.hari[1].key, konfigF2.hari[2].key, konfigF2.hari[3].key];
        const hadKelasPJSehari = Math.max(2, Math.ceil(f2_senaraiKelasUnik.length / hariPJPilihan.length));
 
        f2_jadualSediaAda = {};
-       const hariHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
-       
        f2_senaraiKelasUnik.forEach(kelas => {
-           // KOD BAHARU: Besarkan ruang memori petak kelas kepada 15 slot untuk menampung waktu anjal hingga ke petang!
-           f2_jadualSediaAda[kelas] = {
-               'ISNIN': new Array(15).fill(null), 'SELASA': new Array(15).fill(null),
-               'RABU': new Array(15).fill(null), 'KHAMIS': new Array(15).fill(null), 'JUMAAT': new Array(15).fill(null) 
-           };
+           f2_jadualSediaAda[kelas] = binaPapanKosongKelas();
            if (f2_jadualSediaAda[kelas][hariPerhimpunan]) {
                f2_jadualSediaAda[kelas][hariPerhimpunan][0] = { subjek: 'PERHIMPUNAN', kodGuru: '-', warna: 'text-indigo-800' };
            }
@@ -11279,7 +11565,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
        for (let i = 0; i < f2_senaraiKelasUnik.length; i++) {
            let kelas = f2_senaraiKelasUnik[i];
            let maxKapasitiPdP = 0;
-           ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hari => { maxKapasitiPdP += getLimit(kelas, hari); });
+           hariHari.forEach(hari => { maxKapasitiPdP += getLimit(kelas, hari); });
            maxKapasitiPdP -= 1; // Tolak Perhimpunan
            
            let totalWaktuPdP = 0;
@@ -11396,8 +11682,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
           tugasSelepasGabung.some(t => t.subjek === 'PKA' && (parseFloat(t.waktu) || 0) > 0);
       const dapatkanDurasiRehatNonPKAF2 = (hariStr) => {
           if (adaSebarangPKAF2) return 30;
-          const idM = (hariStr === 'JUMAAT') ? 'waktu-rehat-jum-mula' : 'waktu-rehat-mula';
-          const idT = (hariStr === 'JUMAAT') ? 'waktu-rehat-jum-tamat' : 'waktu-rehat-tamat';
+          const idM = (hariStr === hariAkhirKey) ? 'waktu-rehat-jum-mula' : 'waktu-rehat-mula';
+          const idT = (hariStr === hariAkhirKey) ? 'waktu-rehat-jum-tamat' : 'waktu-rehat-tamat';
           const sM = document.getElementById(idM) ? document.getElementById(idM).value : '10:00';
           const sT = document.getElementById(idT) ? document.getElementById(idT).value : '10:15';
           const [h1, m1] = sM.split(':').map(Number);
@@ -11609,10 +11895,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
            // 1. Reset Papan Jadual (Kosongkan jadual untuk percubaan baharu)
            f2_senaraiKelasUnik.forEach(kelas => {
-               f2_jadualSediaAda[kelas] = {
-                   'ISNIN': new Array(15).fill(null), 'SELASA': new Array(15).fill(null),
-                   'RABU': new Array(15).fill(null), 'KHAMIS': new Array(15).fill(null), 'JUMAAT': new Array(15).fill(null) 
-               };
+               f2_jadualSediaAda[kelas] = binaPapanKosongKelas();
                if (f2_jadualSediaAda[kelas][hariPerhimpunan]) {
                    f2_jadualSediaAda[kelas][hariPerhimpunan][0] = { subjek: 'PERHIMPUNAN', kodGuru: '-', warna: 'text-indigo-800' };
                }
@@ -11847,7 +12130,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                let skorPadatJumaatKelas = {};
                let slotMingguanKelasPJ = {};
                f2_senaraiKelasUnik.forEach(kls => {
-                   slotMingguanKelasPJ[kls] = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].reduce((jum, h) => jum + getLimit(kls, h), 0);
+                   slotMingguanKelasPJ[kls] = hariHari.reduce((jum, h) => jum + getLimit(kls, h), 0);
                    let skorJ = 0;
                    tugasSelepasGabung.filter(t => t.kelas === kls && (parseFloat(t.waktu) || 0) >= 9 && t.subjek !== "PKA" && t.subjek !== "TSMK").forEach(t => {
                        (t.kodGuru || '').split(' / ').map(x => x.trim()).filter(Boolean).forEach(kodG => {
@@ -11855,7 +12138,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                            if (bil5H >= 2) skorJ += (bil5H * 10) + ((jumlahWaktuGuruPJ[kodG] || 0) * 0.2);
                        });
                    });
-                   if (getLimit(kls, 'JUMAAT') <= 5) skorJ += 6;
+                   if (getLimit(kls, hariAkhirKey) <= 5) skorJ += 6;
                    skorPadatJumaatKelas[kls] = skorJ;
                });
 
@@ -11910,7 +12193,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    item.hariSah = hSah.length > 0 ? hSah : [...hariPJPilihan];
                });
 
-               const libatJumaatPJ = hariPJPilihan.includes('JUMAAT');
+               const libatJumaatPJ = hariPJPilihan.includes(hariAkhirKey);
                const hadPadatGuruPJ = hariPJPilihan.length * 2;
                giliranKetulanPJ.sort((a, b) => {
                    let aPerluPKA = semakPerluTapakPKAPJ(a.pjTask.kelas, a.pjTask.kodGuru, 0) ? 0 : 1;
@@ -12174,7 +12457,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    else if (kelasPKA.includes('6 ')) noThnKelas = 6;
 
                    const isTahap1Kelas = (noThnKelas <= 2);
-                   const senaraiHariPKA = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h => adalahPKAAktifPadaHari(noThnKelas, h) && (isTahap1Kelas || h !== hariPerhimpunan));
+                   const senaraiHariPKA = hariHari.filter(h => adalahPKAAktifPadaHari(noThnKelas, h) && (isTahap1Kelas || h !== hariPerhimpunan));
 
                    // Bina kuota hari bagi setiap guru PKA kelas ini (0.5 masa = 1 hari) & kumpul blok PdP milik guru tersebut
                    let senaraiAgihanGuru = senaraiTugasPKA.map(pTask => {
@@ -12323,10 +12606,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        return null;
                    };
 
-                  // Fungsi Pembantu PKA: Kenal pasti hari pendek/sempit (seperti Jumaat sama ada ada rehat atau tiada rehat) & kira kapasiti pasangan 2-masa ikut zon
+                 // Fungsi Pembantu PKA: Kenal pasti hari pendek/sempit (hari ke-5 ada rehat atau tiada rehat) & kira kapasiti pasangan 2-masa ikut zon
                    const adalahHariPendekPKA = (hStr) => {
                        let lim = getLimit(kelasPKA, hStr);
-                       return (hStr === 'JUMAAT' || lim <= 7 || (hariAdaRehat[hStr] && (lim - rehatIndex) < 2));
+                       return (hStr === hariAkhirKey || lim <= 7 || (hariAdaRehat[hStr] && (lim - rehatIndex) < 2));
                    };
 
                    const kiraPasangan2MasaZonPKA = (slotsUji, hadH, adaRehatH, szBakalPagi = 0, mulaBakal = -1, tamatBakal = -1) => {
@@ -12453,13 +12736,13 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                    const wAsalSub = blokUji.task.waktuAsal || blokUji.task.waktu;
 
                                    const bakiSelepas = Math.round((blokUji.task.waktu - szUji) * 10) / 10;
-                                   const senaraiBakiHariKosongSub = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h =>
+                                   const senaraiBakiHariKosongSub = hariHari.filter(h =>
                                        h !== hariP &&
                                        !f2_jadualSediaAda[kelasPKA][h].slice(0, getLimit(kelasPKA, h)).some(st => st && st.subjek === subUji)
                                    );
                                    const bakiHariKosongSub = senaraiBakiHariKosongSub.length;
 
-                                   // 1. Semak semua saiz (szUji >= 1) supaya subjek bukan 5-hari tidak mengambil pasangan/slot wajib BM & BI pada hari pendek (seperti Jumaat)
+                                   // 1. Semak semua saiz (szUji >= 1) supaya subjek bukan 5-hari tidak mengambil pasangan/slot wajib BM & BI pada hari pendek
                                    const endUji = isTahap1Kelas ? (hariAdaRehat[hariP] ? (rehatIndex - 1) : (hadSlotH - 1)) : (szUji - 1);
                                    const startUji = isTahap1Kelas ? (endUji - szUji + 1) : 0;
                                    if (startUji < zMulaPagiPKA || endUji >= hadSlotH) return false;
@@ -12489,7 +12772,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            if (pusinganPKA.had === 3 && guruBolehMasuk2Masa) return false;
 
                                            let pasanganMingguanTinggal = pasanganTinggalHari;
-                                           ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hL => {
+                                           hariHari.forEach(hL => {
                                                if (hL !== hariP) {
                                                    pasanganMingguanTinggal += kiraPasangan2MasaZonPKA(f2_jadualSediaAda[kelasPKA][hL], getLimit(kelasPKA, hL), hariAdaRehat[hL], 0, -1, -1);
                                                }
@@ -12502,7 +12785,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                                if (wRem < 2) return;
                                                let wAsalT = t.waktuAsal || t.waktu;
                                                if (wAsalT >= 11) {
-                                                   let hariKosongT = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(hL =>
+                                                   let hariKosongT = hariHari.filter(hL =>
                                                        hL !== hariP && !f2_jadualSediaAda[kelasPKA][hL].slice(0, getLimit(kelasPKA, hL)).some(st => st && st.subjek === t.subjek)
                                                    ).length + (t !== blokUji.task && !slotsH.slice(0, hadSlotH).some(st => st && st.subjek === t.subjek) ? 1 : 0);
                                                    pasanganWajibMingguan += Math.min(hariKosongT, Math.floor(wRem / 2));
@@ -12826,11 +13109,11 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                window.pasangPenyelarasPaparanPKAFasa2();
            }
 
-           // Pra-Pelarasan Hari Padat (Termasuk Jumaat Ada Rehat / Tiada Rehat): Kira muatan pasangan blok 2-masa secara berasingan mengikut zon sebelum & selepas rehat
+          // Pra-Pelarasan Hari Padat: Kira muatan pasangan blok 2-masa secara berasingan mengikut zon sebelum & selepas rehat
            if (!jadualGagal) {
                f2_senaraiKelasUnik.forEach(klsUji => {
                    let isT1Uji = klsUji.includes('1 ') || klsUji.includes('2 ');
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hUji => {
+                   hariHari.forEach(hUji => {
                        let hadH = getLimit(klsUji, hUji);
                        let slotsH = f2_jadualSediaAda[klsUji][hUji];
                        let senaraiWajib5Hari = tugasSemasa.filter(t =>
@@ -12863,7 +13146,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                let subTapak = slotsH[idxBebas].subjek;
                                let tPulang = tugasSemasa.find(t => t.kelas === klsUji && t.subjek === subTapak);
                                if (tPulang && (tPulang.waktuAsal || tPulang.waktu) < 9) {
-                                   let bakiHariSub = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(hL =>
+                                   let bakiHariSub = hariHari.filter(hL =>
                                        hL !== hUji && !f2_jadualSediaAda[klsUji][hL].slice(0, getLimit(klsUji, hL)).some(st => st && st.subjek === subTapak)
                                    ).length;
                                    if (Math.ceil((tPulang.waktu + 1) / 2) <= bakiHariSub) {
@@ -12879,27 +13162,27 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                });
            }
 
-         // Kira beban guru, had maksimum harian sekolah & pengesanan dinamik kelas balik awal (cth: 1 Sopan 12:00 vs 12:30)
+         // Kira beban guru, had maksimum harian sekolah & pengesanan dinamik kelas balik awal (mengikut 4 hari biasa kumpulan aktif)
            let petaBebanGuruGlobal = {};
            let petaSubjek5HariGuru = {};
            let petaKapasitiKelasGlobal = {};
            let petaKelasPKAT23 = {};
            let maksLimitHarianGlobal = {};
-           ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(h => {
+           hariHari.forEach(h => {
                maksLimitHarianGlobal[h] = Math.max(0, ...f2_senaraiKelasUnik.map(k => getLimit(k, h)));
            });
 
            let petaKelasBalikAwal = {};
            let petaKelasAdaSebarangPKA = {};
            f2_senaraiKelasUnik.forEach(kls => {
-               petaKapasitiKelasGlobal[kls] = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].reduce((jum, h) => jum + getLimit(kls, h), 0);
-               petaKelasBalikAwal[kls] = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS'].some(h => getLimit(kls, h) < (maksLimitHarianGlobal[h] || 0));
+               petaKapasitiKelasGlobal[kls] = hariHari.reduce((jum, h) => jum + getLimit(kls, h), 0);
+               petaKelasBalikAwal[kls] = hariBiasa4.some(h => getLimit(kls, h) < (maksLimitHarianGlobal[h] || 0));
                let noThnKls = (typeof window.dapatkanNoTahunKelasGlobal === 'function') ? window.dapatkanNoTahunKelasGlobal(kls) : 1;
                let isT1Kls = (noThnKls <= 2);
-               petaKelasPKAT23[kls] = !isT1Kls && ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].some(h =>
+               petaKelasPKAT23[kls] = !isT1Kls && hariHari.some(h =>
                    h !== hariPerhimpunan && ((f2_jadualSediaAda[kls][h] && f2_jadualSediaAda[kls][h][14] !== null) || adalahPKAAktifPadaHari(noThnKls, h))
                );
-               petaKelasAdaSebarangPKA[kls] = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].some(h =>
+               petaKelasAdaSebarangPKA[kls] = hariHari.some(h =>
                    (f2_jadualSediaAda[kls][h] && f2_jadualSediaAda[kls][h][14] !== null) || (adalahPKAAktifPadaHari(noThnKls, h) && (isT1Kls || h !== hariPerhimpunan))
                );
            });
@@ -12954,10 +13237,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
                t._waktuAsal = wAsal;
                t._kapasitiKelas = petaKapasitiKelasGlobal[t.kelas] || 50;
-               t._hariKosongSemasa = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h =>
+             t._hariKosongSemasa = hariHari.filter(h =>
                    !f2_jadualSediaAda[t.kelas][h].slice(0, getLimit(t.kelas, h)).some(st => st && st.subjek === t.subjek)
                ).length;
-               t._kelasAdaPKA = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].some(h =>
+               t._kelasAdaPKA = hariHari.some(h =>
                    f2_jadualSediaAda[t.kelas][h] && f2_jadualSediaAda[t.kelas][h][14] !== null
                );
 
@@ -13017,9 +13300,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                };
 
                // Fungsi Pembantu: Kira bilangan ruang kosong bersebelahan yang berjumlah ganjil (1, 3, 5) dalam setiap zon rehat kelas
-               const kiraRuangGanjilKelas = () => {
+              const kiraRuangGanjilKelas = () => {
                    let bilGanjil = 0;
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(h => {
+                   hariHari.forEach(h => {
                        let slotsH = f2_jadualSediaAda[kelas][h];
                        let hadH = getLimit(kelas, h);
                        let senaraiZon = hariAdaRehat[h]
@@ -13122,7 +13405,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    let isTerasSubjek = (subjek.includes("BM") || subjek.includes("BI") || subjek.includes("MT") || subjek.includes("SN"));
                    let bolehPecahSokongTeras = (!isTerasSubjek && waktuAsalTugas < 9 && !subjek.includes("PJ") && subjek !== "PI / PM" && !subjek.includes("TSMK") && subjek !== "PKA");
 
-                   let senaraiHariKosongSub = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h =>
+                  let senaraiHariKosongSub = hariHari.filter(h =>
                        !f2_jadualSediaAda[kelas][h].slice(0, getLimit(kelas, h)).some(st => st && st.subjek === subjek)
                    );
                    let hariKosongSub = senaraiHariKosongSub.length;
@@ -13143,8 +13426,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                            }
                            if (bakiWaktu === 1) { chunks.push(1); bakiWaktu = 0; }
 
-                           // Jika Jumaat belum ada subjek ini dan terdapat ketulan 2-masa, letak 1 ketulan 2-masa di hadapan untuk mengunci Jumaat dahulu (elak 3+2=5 masa pada Jumaat)
-                           if (senaraiHariKosongSub.includes('JUMAAT') && chunks.includes(3) && chunks.includes(2)) {
+                           // Jika hari ke-5 belum ada subjek ini dan terdapat ketulan 2-masa, letak 1 ketulan 2-masa di hadapan untuk mengunci hari ke-5 dahulu
+                           if (senaraiHariKosongSub.includes(hariAkhirKey) && chunks.includes(3) && chunks.includes(2)) {
                                let idxDuaPertama = chunks.indexOf(2);
                                chunks.splice(idxDuaPertama, 1);
                                chunks.unshift(2);
@@ -13182,13 +13465,13 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        if (jadualGagal) break;
                        let chunkSize = chunks[idxChunk];
                        let placed = false;
-                       let senaraiHariAsal = subjek.includes("PJ") ? [...hariPJPilihan] : ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+                       let senaraiHariAsal = subjek.includes("PJ") ? [...hariPJPilihan] : [...hariHari];
                        let cubaHari = [];
 
                        if (subjek.includes("PJ")) {
                            cubaHari = [...senaraiHariAsal].sort(() => Math.random() - 0.5);
                       } else if (chunkSize === 3) {
-                           // Blok 3-masa (BM 12m): Utamakan pagi 5-slot ganjil tanpa PJ (3+2=5 tanpa membazir pasangan 2-masa petang 1 Sopan)
+                           // Blok 3-masa (BM 12m): Utamakan pagi 5-slot ganjil tanpa PJ
                            const pagiGanjilMuat3 = (hUji) => {
                                let slotsUji = f2_jadualSediaAda[kelas][hUji];
                                let zEndP = hariAdaRehat[hUji] ? Math.min(rehatIndex, getLimit(kelas, hUji)) : getLimit(kelas, hUji);
@@ -13204,8 +13487,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                            };
 
                            cubaHari = [...senaraiHariAsal].sort((hA, hB) => {
-                               let penA = (hA === 'JUMAAT') ? 2 : (hA === hariPerhimpunan ? 1 : 0);
-                               let penB = (hB === 'JUMAAT') ? 2 : (hB === hariPerhimpunan ? 1 : 0);
+                               let penA = (hA === hariAkhirKey) ? 2 : (hA === hariPerhimpunan ? 1 : 0);
+                               let penB = (hB === hariAkhirKey) ? 2 : (hB === hariPerhimpunan ? 1 : 0);
                                if (penA !== penB) return penA - penB;
                                let ganjilA = pagiGanjilMuat3(hA) ? 0 : 1;
                                let ganjilB = pagiGanjilMuat3(hB) ? 0 : 1;
@@ -13217,10 +13500,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                return Math.random() - 0.5;
                            });
                        } else if (waktuAsalTugas >= 9 && chunkSize === 2) {
-                           // Subjek wajib 5-hari (BM & BI): Kunci hari paling sempit (Jumaat & Hari Perhimpunan) dahulu sebelum hari panjang
+                           // Subjek wajib 5-hari (BM & BI): Kunci hari paling sempit (Hari Ke-5 & Hari Perhimpunan) dahulu sebelum hari panjang
                            cubaHari = [...senaraiHariAsal].sort((hA, hB) => {
-                               let prioA = (hA === 'JUMAAT') ? 0 : (hA === hariPerhimpunan ? 1 : 2);
-                               let prioB = (hB === 'JUMAAT') ? 0 : (hB === hariPerhimpunan ? 1 : 2);
+                               let prioA = (hA === hariAkhirKey) ? 0 : (hA === hariPerhimpunan ? 1 : 2);
+                               let prioB = (hB === hariAkhirKey) ? 0 : (hB === hariPerhimpunan ? 1 : 2);
                                if (prioA !== prioB) return prioA - prioB;
                                return Math.random() - 0.5;
                            });
@@ -13392,7 +13675,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                            if (!padangOk) continue;
                                        }
 
-                                       if (hariAktif === 'JUMAAT' && s >= getLimit(kelas, 'JUMAAT') && subjek !== "TSMK") continue;
+                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && subjek !== "TSMK") continue;
                                        if (hariAdaRehat[hariAktif] && s <= (rehatIndex - 1) && (s + chunkSize - 1) >= rehatIndex) continue;
                                        if (isTeras && ruangHujungEfektif > 0 && (s + chunkSize - 1) >= (hadSlotSemasa - ruangHujungEfektif)) continue;
 
@@ -13439,7 +13722,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
                                    for (let s = startMasa; s <= limitMasa - chunkSize; s++) {
                                        if (s < 0) continue;
-                                       if (hariAktif === 'JUMAAT' && s >= getLimit(kelas, 'JUMAAT') && subjek !== "TSMK") continue;
+                                       if (hariAktif === hariAkhirKey && s >= getLimit(kelas, hariAkhirKey) && subjek !== "TSMK") continue;
                                        if (hariAdaRehat[hariAktif] && s <= (rehatIndex - 1) && (s + chunkSize - 1) >= rehatIndex) continue;
 
                                        if (ruangHujungEfektif > 0 && (s + chunkSize - 1) >= (hadSlotSemasa - ruangHujungEfektif)) continue;
@@ -13535,7 +13818,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                if (!placed) placed = cubaSumbat(0, limitPetang, true, true, 0);
                                // Jika blok 2-masa Bukan Teras tersekat, uji pecahan 1+1 menutup zon ganjil; kekalkan saiz 2 jika belum berjaya supaya Smart Swap cuba dahulu
                                if (!placed && chunkSize === 2 && bolehPecahSokongTeras) {
-                                   let hariKosongKini = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h =>
+                                   let hariKosongKini = hariHari.filter(h =>
                                        !f2_jadualSediaAda[kelas][h].slice(0, getLimit(kelas, h)).some(st => st && st.subjek === subjek)
                                    ).length;
                                    if ((chunks.length - idxChunk) + 1 <= hariKosongKini) {
@@ -13562,7 +13845,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                if (!placed) placed = cubaSumbat(0, limitPetang, false, true, 0); 
                                if (!placed) placed = cubaSumbat(0, limitPetang, true, true, 0); 
                                if (!placed && chunkSize === 2 && bolehPecahSokongTeras) {
-                                   let hariKosongKini = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].filter(h =>
+                                   let hariKosongKini = hariHari.filter(h =>
                                        !f2_jadualSediaAda[kelas][h].slice(0, getLimit(kelas, h)).some(st => st && st.subjek === subjek)
                                    ).length;
                                    if ((chunks.length - idxChunk) + 1 <= hariKosongKini) {
@@ -13581,7 +13864,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                     if (!placed) {
                            let isTeras = (subjek.includes("BM") || subjek.includes("BI") || subjek.includes("MT") || subjek.includes("SN"));
                            let isPJ = subjek.includes("PJ");
-                           let semuaHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+                           let semuaHari = [...hariHari];
                            let maxDibenarkanKita = (waktuAsalTugas >= 11) ? 3 : 2;
 
                            // Pada Lapisan 2 (hadSemasa === 4), jika pertukaran biasa gagal, buka Pusingan Darurat Waktu Akhir (benarkanHujung = true)
@@ -14795,8 +15078,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    return s.includes("PSV") || s.includes("PMZ") || s.includes("PK") || s.includes("PM") || s.includes("PI");
                };
 
-               f2_senaraiKelasUnik.forEach(kelas => {
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hari => {
+              f2_senaraiKelasUnik.forEach(kelas => {
+                   hariHari.forEach(hari => {
                        let slots = f2_jadualSediaAda[kelas][hari];
                        let hadSlot = getLimit(kelas, hari);
                        if (hadSlot < 2) return;
@@ -14873,7 +15156,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                });
 
                // 4B. ENJIN PENGGILAP AKHIR (AUTO-POLISH: CUBA TURUNKAN TALIAN HAYAT 4 MASA SEMULA KEPADA SASARAN 3 MASA)
-               const hariPolishList = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+               const hariPolishList = [...hariHari];
                const adalahTerasPolish = (namaS) => ["BM", "BI", "MT", "SN"].includes(namaS);
 
                for (let passPolish = 0; passPolish < 2; passPolish++) {
@@ -14984,8 +15267,8 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    });
                }
 
-            // 5. PENGAWAL INTEGRITI MUTLAK (Sasaran <=3 Masa, Talian Hayat 4 Masa Dibenarkan, Haram >=5 Masa, Anti-Terpisah & Patuh Blok Subjek Tahun 1-6)
-               ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemakG => {
+           // 5. PENGAWAL INTEGRITI MUTLAK (Sasaran <=3 Masa, Talian Hayat 4 Masa Dibenarkan, Haram >=5 Masa, Anti-Terpisah & Patuh Blok Subjek Tahun 1-6)
+               hariHari.forEach(hSemakG => {
                    for (let gIdx = 0; gIdx < f2_senaraiGuruPenuh.length && !jadualGagal; gIdx++) {
                        if (!isGuruTidakPenat(f2_senaraiGuruPenuh[gIdx].kod, hSemakG, -1, 0, null, -1, 4)) {
                            catatGagal(`Rentetan mengajar Cikgu ${f2_senaraiGuruPenuh[gIdx].kod} melebihi 4 masa pada hari ${hSemakG}`);
@@ -15009,7 +15292,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        let bilHariTigaMasa = 0;
                        let bilHariLebihTiga = 0;
 
-                       ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                       hariHari.forEach(hSemak => {
                            let slotsH = f2_jadualSediaAda[kSemak][hSemak];
                            let limitH = getLimit(kSemak, hSemak);
                            let indeksTeras = [];
@@ -15060,7 +15343,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        let hadSehariLain = (wAsalLain >= 11) ? 3 : 2;
                        let gagalLain = false;
 
-                       ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                       hariHari.forEach(hSemak => {
                            let slotsH = f2_jadualSediaAda[kSemak][hSemak];
                            let limitH = getLimit(kSemak, hSemak);
                            let idxLain = [];
@@ -15095,7 +15378,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        }
                    });
 // Semakan Mutlak Sifar Petak Kosong: Pastikan tiada satu pun slot PdP (0 hingga limitH - 1) tertinggal kosong (-)
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                   hariHari.forEach(hSemak => {
                        let slotsH = f2_jadualSediaAda[kSemak][hSemak];
                        let limitH = getLimit(kSemak, hSemak);
                        for (let idx = 0; idx < limitH; idx++) {
@@ -15109,7 +15392,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    if (sasaranPJAsal > 0) {
                        let rekodHariPJSemak = [];
                        let jumlahSlotPJSemak = 0;
-                       ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                       hariHari.forEach(hSemak => {
                            let slotsH = f2_jadualSediaAda[kSemak][hSemak];
                            let limitH = getLimit(kSemak, hSemak);
                            let indeksPJ = [];
@@ -15147,9 +15430,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                                }
                            });
                        }
-                   }// Semakan Mutlak Kesinambungan Multi-Guru PKA Mengikut Hari:
-                   // - Tahap 1 (Tahun 1 & 2): Slot sejurus sebelum PKA wajib diajar oleh guru PKA hari tersebut (dan wajib 1 masa sahaja jika wajibSatuMasaPKA aktif)
-                   // - Tahap 2 & 3 (Tahun 3, 4, 5 & 6): Selepas PKA, waktu pertama [0] wajib diajar oleh guru PKA hari tersebut (dan wajib 1 masa sahaja jika wajibSatuMasaPKA aktif)
+                   }// Semakan Mutlak Kesinambungan Multi-Guru PKA Mengikut Hari
                    let noThnSemak = 1;
                    if (kSemak.includes('2 ')) noThnSemak = 2;
                    else if (kSemak.includes('3 ')) noThnSemak = 3;
@@ -15158,7 +15439,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                    else if (kSemak.includes('6 ')) noThnSemak = 6;
                    const isTahap1Semak = (noThnSemak <= 2);
 
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                   hariHari.forEach(hSemak => {
                        let slotsH = f2_jadualSediaAda[kSemak][hSemak];
                        let pkaSlot = slotsH ? slotsH[14] : null;
                        if (!pkaSlot || pkaSlot.subjek !== 'PKA' || !pkaSlot.kodGuru || pkaSlot.kodGuru === '-') return;
@@ -15194,7 +15475,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                        }
                    });
 
-                   ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'].forEach(hSemak => {
+                   hariHari.forEach(hSemak => {
                        for (let s = 0; s < 14; s++) {
                            let bilSerentakSlot = 0;
                            f2_senaraiKelasUnik.forEach(kSemak => {
@@ -15328,22 +15609,28 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
     let bgKelasMap = {}; 
     const hexColorsKelas = ['#fecaca', '#bfdbfe', '#bbf7d0', '#fef08a', '#e9d5ff', '#fbcfe8', '#fed7aa', '#a5f3fc', '#c7d2fe', '#d9f99d', '#f5d0fe', '#fecdd3'];
 
-    window.renderJadualUI = function() {
-        let elemenPerhimpunan = document.getElementById('tetapan-perhimpunan');
-        const hariPerhimpunan = elemenPerhimpunan ? elemenPerhimpunan.value : 'RABU';
-        
-        const hariAdaRehat = {
-           'ISNIN': document.getElementById('rehat-isnin') ? document.getElementById('rehat-isnin').checked : true,
-           'SELASA': document.getElementById('rehat-selasa') ? document.getElementById('rehat-selasa').checked : true,
-           'RABU': document.getElementById('rehat-rabu') ? document.getElementById('rehat-rabu').checked : true,
-           'KHAMIS': document.getElementById('rehat-khamis') ? document.getElementById('rehat-khamis').checked : true,
-           'JUMAAT': document.getElementById('rehat-jumaat') ? document.getElementById('rehat-jumaat').checked : false
-        };
+   window.renderJadualUI = function() {
+        const konfigUI = (typeof window.dapatkanKonfigKumpulanHari === 'function') ? window.dapatkanKonfigKumpulanHari() : window.KONFIG_KUMPULAN_HARI.B;
+        const hariSemak = konfigUI.hari.map(h => h.key);
+        const hariAkhirUI = konfigUI.hariAkhirKey;
+        const labelPendekAkhir = konfigUI.hari[4].pendek.toUpperCase();
 
-       const getLimit = (kelas, hariStr) => {
+        let elemenPerhimpunan = document.getElementById('tetapan-perhimpunan');
+        const perhRawUI = elemenPerhimpunan ? String(elemenPerhimpunan.value || '').trim().toUpperCase() : '';
+        const hariPerhimpunan = hariSemak.includes(perhRawUI) ? perhRawUI : konfigUI.hari[2].key;
+        
+        const hariAdaRehat = {};
+        konfigUI.hari.forEach(hObj => {
+           const cbR = document.getElementById(`rehat-${hObj.domCheck}`);
+           hariAdaRehat[hObj.key] = cbR ? cbR.checked : !hObj.isAkhir;
+        });
+
+        const getLimit = (kelas, hariStr) => {
            let t = 't' + ((typeof window.dapatkanNoTahunKelasGlobal === 'function') ? window.dapatkanNoTahunKelasGlobal(kelas) : 1);
-           let h = hariStr === 'ISNIN' ? 'isn' : (hariStr === 'SELASA' ? 'sel' : (hariStr === 'RABU' ? 'rab' : (hariStr === 'KHAMIS' ? 'kha' : 'jum')));
-           return kiraMaxSlotDinamik(`waktu-${h}-${t}`, hariAdaRehat[hariStr], hariStr === 'JUMAAT');
+           const slotH = window.dapatkanSlotIkutNamaHari(hariStr);
+           let pfx = slotH ? slotH.domPfx : 'jum';
+           let isAkhir = slotH ? slotH.isAkhir : (hariStr === hariAkhirUI);
+           return kiraMaxSlotDinamik(`waktu-${pfx}-${t}`, hariAdaRehat[hariStr], isAkhir);
         };
 
         const waktuMula = document.getElementById('waktu-mula-sekolah') ? document.getElementById('waktu-mula-sekolah').value : '07:30';
@@ -15370,14 +15657,13 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         };
 
         let durasiRehatBiasa = (rtH_UI * 60 + rtM_UI) - (rmH_UI * 60 + rmM_UI);
-        let jumAdaRehat = hariAdaRehat['JUMAAT'];
-        // Label JUM: hanya dibenarkan keluar apabila rehat Isnin-Khamis berdurasi 15 minit DAN Jumaat tiada rehat
+        let jumAdaRehat = hariAdaRehat[hariAkhirUI];
+        // Label hari ke-5 (KHA: / JUM:) hanya keluar apabila rehat hari biasa berdurasi 15 minit DAN hari ke-5 tiada rehat
         let perluNotaJum = (durasiRehatBiasa === 15 && !jumAdaRehat);
         
         // KOD BAHARU: Pemotong Masa Dinamik - Menghitung titik henti tepat tanpa petak kosong
         let maxTotalSlot = 0;
         let jumMaxSlot = 0;
-        const hariSemak = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
         
         if (f2_senaraiKelasUnik.length > 0) {
             f2_senaraiKelasUnik.forEach(k => {
@@ -15390,7 +15676,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                     }
                     let currentMax = limit + (adaTasmik ? 2 : 0);
                     if (currentMax > maxTotalSlot) maxTotalSlot = currentMax;
-                    if (h === 'JUMAAT' && currentMax > jumMaxSlot) jumMaxSlot = currentMax;
+                    if (h === hariAkhirUI && currentMax > jumMaxSlot) jumMaxSlot = currentMax;
                 });
             });
         } else {
@@ -15416,7 +15702,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         if (perluNotaJum) {
             let nextJum = addMinutes(jumCurrentMasa, 30);
             if (jumSlotIndex < totalMaxJumSlot) {
-                teksRehat += `<br><span class="text-[8px] text-emerald-700 block mt-0.5">JUM: ${jumCurrentMasa}<br>${nextJum}</span>`;
+                teksRehat += `<br><span class="text-[8px] text-emerald-700 block mt-0.5">${labelPendekAkhir}: ${jumCurrentMasa}<br>${nextJum}</span>`;
             }
             jumSlotIndex++; jumCurrentMasa = nextJum;
         } else {
@@ -15433,7 +15719,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             let nextJum = addMinutes(jumCurrentMasa, 30);
             let showJumNote = perluNotaJum && (jumSlotIndex < totalMaxJumSlot) && (currentMasa !== jumCurrentMasa || nextMasa !== nextJum);
             // Semua petak masa bukan rehat berwarna kelabu (bg-gray-100 text-gray-700)
-            if (showJumNote) thHtmlMasa += `<th class="border border-gray-300 p-1 md:p-2 bg-gray-100 text-gray-700 font-bold text-center min-w-[55px] leading-tight break-words">${currentMasa}<br>${nextMasa}<br><span class="text-[8px] text-emerald-700 block mt-0.5">JUM: ${jumCurrentMasa}<br>${nextJum}</span></th>`;
+            if (showJumNote) thHtmlMasa += `<th class="border border-gray-300 p-1 md:p-2 bg-gray-100 text-gray-700 font-bold text-center min-w-[55px] leading-tight break-words">${currentMasa}<br>${nextMasa}<br><span class="text-[8px] text-emerald-700 block mt-0.5">${labelPendekAkhir}: ${jumCurrentMasa}<br>${nextJum}</span></th>`;
             else thHtmlMasa += `<th class="border border-gray-300 p-1 md:p-2 bg-gray-100 text-gray-700 font-bold text-center min-w-[55px] leading-tight break-words">${currentMasa}<br>${nextMasa}</th>`;
             currentMasa = nextMasa; jumCurrentMasa = nextJum; jumSlotIndex++;
         }
@@ -15583,14 +15869,15 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
         };
 
 
-        const hariRender = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+        const hariRender = [...hariSemak];
 
         // 1. Enjin Cetak Paparan Induk Keseluruhan
         let htmlInduk = '';
         hariRender.forEach(hari => {
             f2_senaraiKelasUnik.forEach((kelas, index) => {
                 let isLastRowOfDay = (index === f2_senaraiKelasUnik.length - 1);
-                htmlInduk += renderJadualTr(hari, kelas, f2_jadualSediaAda[kelas][hari], getLimit(kelas, hari), f2_senaraiKelasUnik.length, index === 0, 'indigo', 'induk', isLastRowOfDay);
+                const slotsIndukH = (f2_jadualSediaAda[kelas] && Array.isArray(f2_jadualSediaAda[kelas][hari])) ? f2_jadualSediaAda[kelas][hari] : new Array(15).fill(null);
+                htmlInduk += renderJadualTr(hari, kelas, slotsIndukH, getLimit(kelas, hari), f2_senaraiKelasUnik.length, index === 0, 'indigo', 'induk', isLastRowOfDay);
             });
         });
         document.getElementById('jadual-induk-tbody').innerHTML = htmlInduk;
@@ -15629,7 +15916,7 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             };
 
             hariRender.forEach(hari => {
-                let slotsSehari = f2_jadualSediaAda[kPilih][hari];
+                let slotsSehari = (f2_jadualSediaAda[kPilih] && Array.isArray(f2_jadualSediaAda[kPilih][hari])) ? f2_jadualSediaAda[kPilih][hari] : new Array(15).fill(null);
                 
                 // Cari kod guru dalam jadual kelas ini (termasuk slot gabungan PI/PM, AM & PKA)
                 slotsSehari.forEach(s => {
@@ -15698,10 +15985,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
                 let sCikgu = new Array(15).fill(null);
                 let maksSlotSekolahHariIni = 0;
                 
-                f2_senaraiKelasUnik.forEach(k => {
+              f2_senaraiKelasUnik.forEach(k => {
                     let kLimit = getLimit(k, hari);
                     if (kLimit > maksSlotSekolahHariIni) maksSlotSekolahHariIni = kLimit;
-                    let kSlots = f2_jadualSediaAda[k][hari];
+                    let kSlots = (f2_jadualSediaAda[k] && Array.isArray(f2_jadualSediaAda[k][hari])) ? f2_jadualSediaAda[k][hari] : new Array(15).fill(null);
                     // Hadkan carian kepada slot 0..13 (PdP & TSMK) supaya slot khas PKA [14] tidak bercampur ke lajur TSMK
                     for(let x=0; x<14; x++) {
                         if (kSlots[x] && kSlots[x].kodGuru && kSlots[x].kodGuru.split(' / ').map(g => g.trim().toUpperCase()).includes(kodGuruCarian)) {
@@ -15974,7 +16261,9 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
 
     function kiraWaktuJadualDijanaMengikutGuru() {
         const petaGuru = {};
-        const senaraiHari = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
+        const senaraiHariAktif = (typeof window.dapatkanSenaraiHariAktif === 'function')
+            ? window.dapatkanSenaraiHariAktif()
+            : ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
         const senaraiKelas = Object.keys(f2_jadualSediaAda || {});
         if (senaraiKelas.length === 0) return { adaJadual: false, petaGuru };
 
@@ -15984,6 +16273,10 @@ const spanMax = document.getElementById('f2-max-waktu').innerText;
             if (!noTahun) return;
             const jadualKelas = f2_jadualSediaAda[namaKelas];
             if (!jadualKelas) return;
+
+            const senaraiHari = senaraiHariAktif.every(h => Array.isArray(jadualKelas[h]))
+                ? senaraiHariAktif
+                : Object.keys(jadualKelas);
 
             senaraiHari.forEach(hari => {
                 const slots = jadualKelas[hari];
