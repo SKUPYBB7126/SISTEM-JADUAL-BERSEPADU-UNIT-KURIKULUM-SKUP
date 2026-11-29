@@ -7991,8 +7991,9 @@ let selObj = null;
     let f2_senaraiGuruPenuh = [];
     let f2_editGuruIndex = -1; // KOD BAHARU: Memori indeks guru yang sedang dikemaskini
 
-    // KOD BAHARU: Enjin Palet 45 Warna Eksklusif (9 Baris x 5 Warna)
+   // KOD BAHARU: Enjin Palet 70 Warna Eksklusif 100% Unik (14 Baris x 5 Warna)
     const paletWarnaGuru = [
+      // Baris 1 - 9 (45 Warna Asal — 3 HEX berulang diselaraskan supaya unik)
       { hex: '#fecaca', nama: 'Merah Jambu Muda' }, { hex: '#fca5a5', nama: 'Merah Cerah' },
       { hex: '#fed7aa', nama: 'Oren Pastel' }, { hex: '#fdba74', nama: 'Oren Cerah' },
       { hex: '#fef08a', nama: 'Kuning Kunyit' }, { hex: '#fde047', nama: 'Kuning Terang' },
@@ -8009,13 +8010,38 @@ let selObj = null;
       { hex: '#fbcfe8', nama: 'Mawar Bayi' }, { hex: '#f9a8d4', nama: 'Mawar Terang' },
       { hex: '#fecdd3', nama: 'Delima Muda' }, { hex: '#fda4af', nama: 'Delima Cerah' },
       { hex: '#e2e8f0', nama: 'Kelabu Awan' }, { hex: '#cbd5e1', nama: 'Kelabu Logam' },
-      { hex: '#ffedd5', nama: 'Krim Pic' }, { hex: '#fdba74', nama: 'Pic Terang' },
-      { hex: '#ccfbf1', nama: 'Aqua Kristal' }, { hex: '#99f6e4', nama: 'Pudina Ais' },
+      { hex: '#ffedd5', nama: 'Krim Pic' }, { hex: '#ffc09f', nama: 'Pic Lembut' },
+      { hex: '#ccfbf1', nama: 'Aqua Kristal' }, { hex: '#b8f2e6', nama: 'Pudina Ais' },
       { hex: '#fae8ff', nama: 'Lavender Cair' }, { hex: '#e879f9', nama: 'Magenta Cair' },
-      { hex: '#fefce8', nama: 'Krim Vanila' }, { hex: '#fde047', nama: 'Emas Cerah' },
+      { hex: '#fefce8', nama: 'Krim Vanila' }, { hex: '#ffe66d', nama: 'Kuning Mentega' },
       { hex: '#bc8f66', nama: 'Coklat Mocha' }, { hex: '#e07a5f', nama: 'Merah Bata' },
       { hex: '#f59e0b', nama: 'Emas Amber' }, { hex: '#9ab054', nama: 'Hijau Zaitun' },
-      { hex: '#5f9ea0', nama: 'Biru Petrol' }
+      { hex: '#5f9ea0', nama: 'Biru Petrol' },
+
+      // Baris 10 (5 Warna Baharu — Tona Koral, Tangerin, Mustard & Hijau Segar)
+      { hex: '#f87171', nama: 'Merah Koral' }, { hex: '#fb923c', nama: 'Jingga Tangerin' },
+      { hex: '#d4a017', nama: 'Emas Mustard' }, { hex: '#a3e635', nama: 'Hijau Limau' },
+      { hex: '#4ade80', nama: 'Hijau Segar' },
+
+      // Baris 11 (5 Warna Baharu — Tona Hutan Muda, Toska, Sian Elektrik & Biru Diraja)
+      { hex: '#52b788', nama: 'Hijau Hutan Muda' }, { hex: '#2dd4bf', nama: 'Toska Terang' },
+      { hex: '#22d3ee', nama: 'Sian Elektrik' }, { hex: '#38bdf8', nama: 'Biru Azure' },
+      { hex: '#60a5fa', nama: 'Biru Diraja Muda' },
+
+      // Baris 12 (5 Warna Baharu — Tona Nila, Iris, Amethyst, Cerise & Tembikai)
+      { hex: '#818cf8', nama: 'Biru Nila' }, { hex: '#a78bfa', nama: 'Ungu Iris' },
+      { hex: '#c084fc', nama: 'Ungu Amethyst' }, { hex: '#f472b6', nama: 'Merah Jambu Cerise' },
+      { hex: '#fb7185', nama: 'Merah Tembikai' },
+
+      // Baris 13 (5 Warna Baharu — Tona Karamel, Badam, Coklat Susu, Batu & Kelabu Biru)
+      { hex: '#d4a373', nama: 'Coklat Karamel' }, { hex: '#e6ccb2', nama: 'Krim Badam' },
+      { hex: '#bcaaa4', nama: 'Coklat Susu' }, { hex: '#a8a29e', nama: 'Kelabu Batu' },
+      { hex: '#94a3b8', nama: 'Kelabu Biru' },
+
+      // Baris 14 (5 Warna Baharu — Tona Sage, Eukaliptus, Denim, Mawar Antik & Plum Muda)
+      { hex: '#ccd5ae', nama: 'Hijau Sage' }, { hex: '#84a98c', nama: 'Hijau Eukaliptus' },
+      { hex: '#6d9dc5', nama: 'Biru Denim Muda' }, { hex: '#e5989b', nama: 'Mawar Antik' },
+      { hex: '#b5838d', nama: 'Ungu Plum Muda' }
     ];
     let selectedWarnaGuru = '';
 
